@@ -1,6 +1,6 @@
 # Project plan and ownership
 
-Updated 2026-10-14. This is the current synthesis of the original proposal, team brief and later experiment reports. Measured results live in the untrained baseline, SFT and GRPO documents; tasks live in [TODO.md](../TODO.md).
+Updated 2026-10-14. This is the current synthesis of the original proposal, team brief and later experiment reports. Measured results live in the untrained baseline, SFT and GRPO documents; tasks live in [TODO.md](../../../TODO.md).
 
 ## Goal and system
 

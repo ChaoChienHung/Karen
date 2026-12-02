@@ -1,132 +1,78 @@
-# AGENT
+# AGENTS
 
-本文件列出此專案的不可變更約束（non-negotiables）與協作契約。後續新增功能或重構時，請以「不讓這些特性退化」為第一優先。
+本文件是 Karen（Python 3.8+ / PyTorch + HuggingFace Transformers + PEFT；`frontend/` 為 React 19 + Vite + Express）的 Agent 根指引與**全 repo 不可退化約束（non-regression invariants）**。術語、Repository Map、日常工作流與唯一完整的文件分工表在 `README.md`；`docs/` 的分類與功能導覽在 `docs/README.md`。
 
-本文件只放「必須永遠成立」的規則；使用教學請看 `README.md`，設計決策與實驗紀錄請看 `docs/dev-notes.md`，其餘協作手冊與驗收清單集中在 `docs/`。
+## 指令（Commands）
 
-## 文件分工（Contract）
+先跑最小相關檢查；交付前或跨模組變更時跑完整檢查：
 
-- `AGENTS.md`：不可退化約束 + 協作契約（本文件）
-- `README.md`：如何安裝/訓練/評估（面向第一次使用者）
-- `TODO.md`：任務清單與優先級（工作規劃入口）
-- `INSIGHT.md`：研究洞見、實驗事實、失敗分析與假設驗證（實驗結論與洞見記錄）
-- `docs/doc-map.md`：`docs/` 文件索引（入口頁）
-- `docs/dev-notes.md`：設計取捨、benchmark 規格、實驗紀錄（living doc）
-- `docs/`：協作手冊（workflow/規範/驗收清單/架構圖），避免把所有內容擠在 README
+```bash
+python -m llm.train --help                          # 訓練入口與 CLI flags 仍可載入
+python -m llm.eval --help                           # 評估入口與 CLI flags 仍可載入
+python -m llm.eval --run_dir runs/<run_name>        # 對既有 run 做 Tier 0/1/2 評估（端到端驗證）
+cd frontend && npm run lint && npm run build        # 前端 type-check 與建置
+```
 
-## 不退化原則（Non-regression）
+目前沒有自動化單元測試或 CI（見 `TODO.md`）；請在回報中寫清楚實際跑過與沒跑過的檢查。
 
-- 必須維持單一訓練入口：`python -m llm.train`（以 `--arch/--engine` 切換）
-- 必須維持單一評估入口：`python -m llm.eval --run_dir runs/<run_name>`
-- dataset pipeline 必須能同時服務 pretrained fine-tune 與 scratch 小模型
-- `runs/<run_name>/` 必須是統一的輸出與追溯根目錄（訓練產物、評估產物、tokenizer、設定等）
-- 每次訓練必須在 `runs/<run_name>/` 落地可追溯觀測檔（`args.json`、`env.json`、`train.rank<RANK>.log`、`metrics.jsonl`）
-- wandb 必須維持可選且預設關閉
+## 邊界（Boundaries）
 
-## 角色與權責（Roles & Ownership）
+### 一律要做（Always）
 
-本專案的角色是「責任邊界」而不是「人」。同一個人可以同時扮演多個角色，但每個變更都必須能對應到至少一個 owner，避免灰色地帶。
+- 編輯前先讀 `README.md`（Terminology、Repository Map、Documentation ownership）與 `docs/README.md`（功能導覽）；接續工作時先看 `HANDOFF.md` 與 `git status --short`。
+- 修改某區域前，先讀 `docs/README.md` 導向的子系統契約；`llm/` 內部契約另見 `llm/docs/`（`jobs.md`、`data.md`）。
+- 文件要整體一致：編輯任何文件時讀周邊段落，避免矛盾、重複或局部補丁。
+- 完成前檢查 diff、相關指令輸出、`runs/<run_name>/` 產物與（UI 變更時）桌機與手機畫面；回報已驗證與未驗證的部分。
+- 進行中狀態改變或已無進行中工作時更新 `HANDOFF.md`（目標 <= 2,000 tokens，上限 6 KiB UTF-8）；不要把 `TODO.md` 的 backlog 抄進去。
+- 完成 repo 變更後，依 [docs/workflows/documentation-sync-workflow.md](docs/workflows/documentation-sync-workflow.md) 同步受影響文件。
 
-- 契約守門人（Contract Owner）
-  - 維護本文件的不可退化約束與協作契約
-  - 任何會影響 CLI 入口語意、`runs/` 產物布局、資料/產物治理策略的變更，必須先更新本文件再改程式
-- 訓練系統 Owner（Training Owner）
-  - 維護 `python -m llm.train` 行為一致性：args → 落地檔案 → 指標輸出
-  - 新增/修改 engine（Trainer/loop）時，確保 run artifact 規格與 metrics 定義可對齊
-- 評估系統 Owner（Evaluation Owner）
-  - 維護 `python -m llm.eval --run_dir ...` 的輸出格式與評估 tiers
-  - 新增指標時，需明確定義其語意（例如 masked token-weighted vs batch mean）並寫入 docs
-- 資料管線 Owner（Data Pipeline Owner）
-  - 維護 dataset 介面，確保 pretrained fine-tune 與 scratch 小模型共用同一份 preprocessing contract
-  - 維護 `llm/data/preprocessed/` cache 命名與再利用策略，避免快取污染與不可重現
-- Bench/產物治理 Owner（Benchmark & Assets Owner）
-  - 維護 `evaluation/` 的離線測資、bench 產物、logs 的結構與可追溯性
-  - 任何引入外部 judge/線上 API 的 recipe，需確保可重跑且產物能被審查（不含敏感資訊）
-- 文件一致性維護者（Docs Steward）
-  - 維護文件分工與 doc map，避免 README/TODO/AGENTS/docs 漂移與重複
+### 先問（Ask first）
 
-## 協同機制（Collaboration Mechanics）
+- 安裝新依賴、刪除資料或權重、push、部署（任務已明確授權者除外）。
+- 會影響 CLI 入口語意、`runs/` 產物布局、資料/產物治理策略的變更：先更新本文件與相關 `docs/rules/`，再改程式（見 [docs/rules/collaboration-rules.md](docs/rules/collaboration-rules.md)）。
+- 契約模糊或修正會跨子系統變成大重構時：回報已驗證事實與最小可行方案，再請使用者決定。
 
-- 單一真相來源（SSOT）
-  - 每次訓練的本地真實來源是 `runs/<run_name>/` 下的落地檔（尤其是 `metrics.jsonl`）
-  - benchmark/離線評估資產的真實來源集中在 `evaluation/`，避免散落根目錄或混入 `llm/`
-- 變更類型 → 必須同步更新的文件
-  - CLI flags/語意變更：`README.md` + `docs/workflows.md`（必要時加 migration/替代路徑）
-  - 新增 arch/engine：`README.md`（models/usage）+ `docs/architecture.md`（模組邊界）+ `docs/checklist.md`
-  - dataset pipeline 調整：`docs/workflows.md`（dataset contract）+ `docs/dev-notes.md`（設計取捨/實驗）
-  - 評估指標/tiers 調整：`docs/workflows.md`（指標語意）+ `docs/dev-notes.md`（benchmark 設計）
-- 驗收語言統一
-  - 以 `docs/checklist.md` 作為變更驗收清單，讓 review 不依賴個人記憶
-  - 以 `docs/guardrails.md` 補充「如何驗證」與常見踩雷點
+### 絕不（Never）
 
-## 資料與產物管理
+- 提交任何 token、API key（含 `WANDB_API_KEY`、`GEMINI_API_KEY`）、權重下載連結中的敏感參數；`frontend/.env.local` 永不進 Git。
+- 新增第二套訓練或評估入口，或讓 train/eval 產物散落在 `runs/<run_name>/` 與 `evaluation/` 以外的根目錄。
+- 把 `TODO.md` 或 `REVIEW.md` 中未指派的項目當成要接續的進行中工作。
+- 把大型資料、權重或離線測資提交進 `llm/`、`llm/data/`、`checkpoints/`（只保留 `.gitkeep`），或把 `frontend/node_modules/`、`frontend/dist/` 提交進 Git。
 
-- `llm/` 作為核心 Python package，避免混入大型靜態資料資產（例如離線測資 JSONL）
-- `evaluation/` 用於存放離線評估集與 benchmark 產物（model answers / judge annotations / logs），以利追溯與比較
-- `llm/data/` 與 `checkpoints/` 下的大型快取/權重預設不進 Git（用 `.gitkeep` 保留結構即可）
+## 文件與 Skills（Documentation & Skills）
 
-## 可追溯性（Traceability）
+細節規則委派到專門文件，根文件保持精簡但不丟規則。
 
-- `runs/<run_name>/` 必須能獨立支撐回放與比對
-  - `args.json`：CLI 參數快照
-  - `env.json`：環境快照（python/torch/transformers/cuda、DDP rank/world size、git commit）
-  - `train.rank<RANK>.log`：訓練 log（DDP 每個 rank 一份）
-  - `metrics.jsonl`：訓練/評估 metrics 串流（本地真實來源）
-- 新增任何 metrics 欄位時，必須在 `docs/workflows.md` 定義語意與聚合方式（避免不同 engine 不可比）
+`docs/` 包含：
 
-## 介面穩定性
+- 規格與架構（`specs/`）、必須遵守的契約與護欄（`rules/`）
+- 本 repo 專屬的逐步流程（`workflows/`）、填寫範本（`templates/`）
+- 設計理由（`design/`）、研究實證紀錄（`miscellaneous/research-notes/`），以及可攜 Agent 套組（`agents/`）
 
-- 優先採取向後相容：新增參數可以，但避免移除既有 CLI flags 或更改其語意
-- 若必須破壞相容，先提供替代路徑或轉換方式（例如 checkpoint 轉換腳本），並在 README/docs/dev-notes.md 說明
+修改前用 `docs/README.md` 找到相關文件與子系統契約。研究洞見與假設的真相來源是根目錄 `INSIGHT.md`。
 
-## doc-map
+`skills/` 包含：
 
-本索引模組需與 `docs/doc-map.md` 保持同步。
+- 可攜、自足、可在任何 repo 使用的 skills（`SKILL.md`，選配 `references/`、`scripts/`、`assets/`）
+- 不放 repo 專屬流程：那些放在 `docs/workflows/`（放置規則見 `docs/README.md`）
 
-### Root Core Docs
+用 `skills/README.md` 找到適用的 skill 與其 `SKILL.md` 入口。
 
-- `AGENTS.md`：不可退化約束 + 協作契約（永遠要成立）
-- `README.md`：快速上手（安裝 / 訓練 / 評估 / 產物）
-- `TODO.md`：任務清單與優先級（工作規劃入口）
-- `INSIGHT.md`：研究洞見、實驗事實、失敗分析與假設驗證（實驗結論與洞見記錄）
+## 全 repo 不可退化約束（Repo-wide non-regression invariants）
 
-### docs/ Index
+- **單一訓練入口**：`python -m llm.train`（以 `--arch/--engine` 切換）；新 arch/engine/dataset/metric 都必須由此入口覆蓋。
+- **單一評估入口**：`python -m llm.eval --run_dir runs/<run_name>`；Tier 3 外部 benchmark 以 `scripts/bench/` recipe 執行，產物集中到 `evaluation/`。
+- **共享資料管線**：同一份 preprocessing contract 必須同時服務 pretrained fine-tune 與 scratch 小模型；tokenized cache 落在 `llm/data/preprocessed/`，命名需能區分 tokenizer/max_length/seed/split，避免快取污染。
+- **單一真相來源（SSOT）**：`runs/<run_name>/` 是訓練與評估的統一輸出與追溯根目錄；`metrics.jsonl` 是本地 metrics 真實來源；`evaluation/` 是離線評估集與 benchmark 產物（model answers / judge annotations / logs）的真實來源。
+- **可追溯性**：每次訓練必須在 `runs/<run_name>/` 落地 `args.json`、`env.json`、`train.rank<RANK>.log`、`metrics.jsonl`；新增 metrics 欄位時必須在 [docs/specs/runs-and-metrics-spec.md](docs/specs/runs-and-metrics-spec.md) 定義語意與聚合方式。
+- **wandb 可選**：預設關閉，只能以 `--wandb` 或 `WANDB_ENABLED=1` opt-in。
+- **`llm/` 保持純程式**：核心 package 不混入大型靜態資料資產；`frontend/` 是觀測與互動層，不干涉訓練/評估核心管線，本地推論經 `scripts/serve_local.py` 解耦橋接。
+- **介面穩定性**：優先向後相容；可新增 CLI 參數，避免移除既有 flags 或改變其語意。必須破壞相容時，先提供替代路徑或轉換方式（例如 checkpoint 轉換腳本），並在 `README.md` 與 `docs/design/design-notes.md` 說明。
+- **外部 judge / 線上 API recipe**：必須可重跑，產物可審查且不含敏感資訊；logs 含敏感資訊時先清理再納入版本控制。
 
-- `docs/doc-map.md`：本索引頁（文件地圖）
-- `docs/readme.md`：`docs/` 概覽與導覽入口（導向 doc-map）
-- `docs/architecture.md`：模組邊界、資料流、產物治理
-- `docs/workflows.md`：日常工作流（train/eval、新增 arch/engine/dataset/metric 的同步更新點）
-- `docs/guardrails.md`：回歸檢查策略與常見踩雷點（如何驗證）
-- `docs/checklist.md`：變更驗收清單（PR/自我檢查）
-- `docs/dev-notes.md`：設計取捨、benchmark 規格、實驗紀錄（living doc）
-- `docs/research-notes/`：研究手冊與實證紀錄（支援 `INSIGHT.md` 引用）
+完整驗收清單見 [docs/rules/verification-rules.md](docs/rules/verification-rules.md)；如何驗證與常見踩雷點見 [docs/rules/non-regression-rules.md](docs/rules/non-regression-rules.md)。
 
-## 文檔更新指令處理模塊
+## 工程紀律與追蹤（Engineering discipline & tracking）
 
-本模塊的目標是降低協作成本：在完成 feature/refactor/任何 repo 變更之後，不必每次把所有文檔全量重讀，而是以 `docs/doc-map.md` 作為索引，僅更新「受影響」的文檔並保持一致性。
-
-### 觸發時機
-
-- 當完成任何 repo 變更（feature/refactor/bugfix/文檔調整）後，需主動評估是否要同步更新文檔
-- 當使用者提出「請協助更新項目的相關文檔」類需求時，需按下列流程處理
-
-### 流程
-
-- 變更盤點：先看此次變更影響到哪些面向（CLI/訓練輸出/評估輸出/dataset pipeline/benchmark recipe/目錄結構/檔名）
-- 以 `docs/doc-map.md` 作為入口：根據 doc-map 的職責邊界，定位需要更新的最小文件集合
-- 優先更新高影響文件
-  - 介面與協作契約：`AGENTS.md`、`README.md`
-  - 工作流與驗收：`docs/workflows.md`、`docs/guardrails.md`、`docs/checklist.md`
-  - 架構與背景：`docs/architecture.md`、`docs/dev-notes.md`
-- 分段交付：允許分多輪完成，不要求一次性調整完所有文檔
-- 索引同步：每次有文檔新增/遷移/更名/職責變更，必須同步更新 `docs/doc-map.md` 與本文件的 `doc-map` 模組
-
-### 最小驗證
-
-- 受影響文檔的路徑與引用連結已更新，且無殘留舊檔名/舊路徑
-- 根目錄僅保留 `AGENTS.md`、`README.md`、`TODO.md`、`INSIGHT.md`；`docs/` 內文檔皆為 kebab-case
-
-## 安全與隱私
-
-- 不在 repo 內提交任何 token、API key、權重下載連結中的敏感參數
-- 執行評估/benchmark 的 logs 若包含敏感資訊，需先清理再納入版本控制
+- **把重複錯誤變成可執行約束**：重現反覆出現的 bug 或 review 發現，盡量收緊 CLI / run artifact 邊界並加上針對性自動檢查；只有無法可靠檢查的判斷才留在文字規則。踩坑與對應護欄記錄在 [docs/agents/provenance.md](docs/agents/provenance.md)。
+- **文件分工**：`README.md`（Documentation ownership）是唯一完整的文件分工表；其他地方用一句話連過去。不要重複逐檔地圖或 backlog；路由改變時更新 `docs/README.md`，只有資料夾責任改變時才更新 `README.md` 的 Repository Map。

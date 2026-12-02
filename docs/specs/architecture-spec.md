@@ -1,6 +1,6 @@
-# Architecture
+# Architecture Spec
 
-本文件描述本專案的核心模組邊界、資料流與產物治理，目標是讓新增功能/重構時有一致的對齊語言。
+本文件描述本專案的核心模組邊界、資料流與產物治理，目標是讓新增功能/重構時有一致的對齊語言。觀測檔、評估 tiers 與指標語意見 [runs-and-metrics-spec.md](runs-and-metrics-spec.md)。
 
 ## Core Package：`llm/`
 

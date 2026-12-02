@@ -1,8 +1,13 @@
 # Karen
 
-This repository is a personal LLM lab. It supports both pretrained fine‑tuning (HuggingFace + LoRA) and scratch mini‑models (GPT2/Llama) under a unified training entrypoint, sharing the same dataset pipeline.
+This repository is a personal LLM lab. It supports both pretrained fine‑tuning (HuggingFace + LoRA) and scratch mini‑models (GPT2/Llama) under a unified training entrypoint, sharing the same dataset pipeline, plus a React dashboard (`frontend/`) for interactive comparison against local checkpoints.
 
----
+## Quick start
+
+1. Install Python 3.8+ and run `pip install -r requirements.txt` (details in [Setup & Usage](#-setup--usage)).
+2. Download data: `python scripts/download/download_dolly.py --dataset_name databricks/databricks-dolly-15k`.
+3. Train: `python -m llm.train --arch gpt2 --engine trainer`.
+4. Evaluate: `python -m llm.eval --run_dir runs/<run_name>` and inspect `runs/<run_name>/eval/`.
 
 ## 🚀 Highlights
 
@@ -12,7 +17,18 @@ This repository is a personal LLM lab. It supports both pretrained fine‑tuning
 - Same dataset pipeline shared across architectures.  
 - Wandb is optional (off by default).
 - Every run is traceable under `runs/<run_name>/` (args/env/logs/metrics/checkpoints).
-- Benchmarking plan and experiment logs: see `docs/dev-notes.md`.
+- Evaluation tiers and metric semantics: see [docs/specs/runs-and-metrics-spec.md](docs/specs/runs-and-metrics-spec.md); research insights: see [INSIGHT.md](INSIGHT.md).
+
+## Terminology
+
+Shared vocabulary for humans and agents (exact definitions live in [docs/specs/](docs/specs/)):
+
+- **Run**: one training invocation; everything it produces lives under `runs/<run_name>/`, the single traceability root.
+- **Job**: the train/eval unit in `llm/`'s Jobs abstraction; a train job mirrors to `llm/train/jobs/<job_name>/`, an eval job to `llm/eval/results/<eval_job_name>/` (see `llm/docs/jobs.md`).
+- **Arch / Engine**: `--arch` picks a model architecture (pretrained HF or scratch); `--engine` picks `trainer` (HF Trainer) or `loop` (custom PyTorch loop).
+- **Scratch model**: a mini GPT2/Llama built in PyTorch (`gpt2-dev`, `llama-dev`), as opposed to a pretrained HF model.
+- **Tier 0–3**: evaluation levels — smoke generations, masked loss/ppl, offline instruction-follow tests (all in `llm.eval`), and external benchmarks / LLM-as-a-judge (`scripts/bench/`).
+- **SSOT**: single source of truth — `metrics.jsonl` for run metrics, `evaluation/` for offline eval sets and benchmark artifacts.
 
 ## 🧩 Models (Architectures)
 
@@ -23,46 +39,60 @@ This repository is a personal LLM lab. It supports both pretrained fine‑tuning
 | `gpt2-dev` | Scratch (PyTorch) | `n_layer=8, n_embd=512, n_head=8` | `gpt2` | Fast iterations; useful for pipeline / ablation experiments |
 | `llama-dev` | Scratch (PyTorch) | `layers=8, hidden=512, heads=8` | `meta-llama/Llama-2-7b-hf` | Llama-style toy model for architecture experiments |
 
-## 📌 Project Rules
+## Repository Map
 
-Immutable constraints (non-regression) and collaboration guardrails live in `AGENTS.md`. README focuses on how to run the project.
+```text
+Karen/
+├── llm/                       # Core Python package (pure code; reusable as a subrepository)
+│   ├── train/                 # Unified training entry (`python -m llm.train`) + Jobs
+│   ├── eval/                  # Unified evaluation entry (`python -m llm.eval`) + Jobs, calibration
+│   ├── engines/               # `trainer` (HF Trainer) and `loop` (custom PyTorch loop)
+│   ├── architectures/         # Model definitions (`llama_2_7b`, `gpt2`, `llama_dev`, `gpt2_dev`) + registry
+│   ├── preprocessing/         # Dataset preprocessing + tokenization (shared by all archs)
+│   ├── rewards/               # Rule-based verifiable rewards for RLVR, DPO, and GRPO
+│   ├── tools/                 # Utilities (merge LoRA, inspect checkpoints)
+│   ├── data/                  # Local datasets & caches (git-ignored except `.gitkeep`)
+│   ├── docs/                  # `llm/`-internal contracts (`jobs.md`, `data.md`, `plan.md`)
+│   └── logging.py             # Run logging utilities + optional wandb
+│
+├── runs/                      # Run outputs and traceability root (git-ignored)
+├── checkpoints/               # Local weights and tokenizer caches (git-ignored except `.gitkeep`)
+├── evaluation/                # Offline eval sets, benchmark answers, judge outputs, logs (tracked)
+├── scripts/                   # download/, bench/ (Tier 3 recipes), train/ (Slurm templates), serve_local.py
+├── frontend/                  # React/Vite/Express dashboard (ModelHub, Leaderboard, Articles, Sandbox)
+├── docs/                      # specs/, rules/, workflows/, templates/, design/, miscellaneous/, agents/
+│   ├── agents/                # Portable agent pack: guardrails, failure log, Evals, workflows
+│   └── README.md              # docs/ classification, placement rules, and feature navigation
+├── skills/                    # Portable agent skills (repo-specific procedures live in docs/workflows/)
+│
+├── AGENTS.md                  # Root agent instructions and repo-wide invariants
+├── HANDOFF.md                 # Latest stopping point for agent handoff
+├── TODO.md                    # Unfinished and long-term tasks
+├── REVIEW.md                  # Completed work awaiting human review
+├── INSIGHT.md                 # Research insights, experiment facts, failure analyses, hypotheses
+├── requirements.txt           # Python dependencies
+└── README.md                  # Project entry point and everyday workflow
+```
 
-## 📚 Documentation Map
+## Everyday workflow
 
-- `AGENTS.md` — non-negotiables + collaboration contract (what must always remain true)
-- `INSIGHT.md` — empirical research facts, experiment insights, and hypotheses
-- `docs/doc-map.md` — single index for all documents under `docs/`
-- `docs/` — workflows / architecture / guardrails / checklists / dev notes for team collaboration
-- `TODO.md` — task list and prioritization
+1. Download or prepare a dataset → pass it with `--dataset_path`.
+2. Train → `python -m llm.train ... --run_name <name>`.
+3. Evaluate → `python -m llm.eval --run_dir runs/<name>`.
+4. For inference or deployment → merge LoRA or use the output weights directly; optionally stream them into the dashboard Sandbox.
 
----
+### Common commands
 
-## 📁 Repository Structure
+```bash
+python -m llm.train --help                                   # All training flags
+python -m llm.train --arch gpt2-dev --engine trainer         # Fast scratch-model iteration
+python -m llm.eval --run_dir runs/<run_name>                 # Tier 0/1/2 evaluation
+python -m llm.tools.merge_lora --adapter_dir <adapter> --output_dir checkpoints/merged
+python scripts/serve_local.py --mock                         # Local SSE runner for the Sandbox
+cd frontend && npm run dev                                   # Dashboard at http://localhost:3000
+```
 
-- `llm/` – Main package (clean core for reuse as subrepository, structured similarly to `verifier/`)
-  - `llm/train/` – Unified training package (`python -m llm.train`) with Jobs abstraction
-  - `llm/eval/` – Evaluation package (`python -m llm.eval`) with Jobs abstraction
-  - `llm/data/` – Local datasets & caches (raw, preprocessed, eval sets; ignored by git except `.gitkeep`)
-  - `llm/docs/` – Submodule-specific design docs (`jobs.md`, `data.md`, `plan.md`)
-  - `llm/preprocessing/` – Dataset preprocessing + tokenization
-  - `llm/architectures/` – Model architecture definitions (`llama_2_7b`, `gpt2`, `llama_dev`, `gpt2_dev`)
-  - `llm/rewards/` – Rule-based verifiable rewards for RLVR, DPO, and GRPO
-  - `llm/logging.py` – Run logging utilities + optional wandb
-  - `llm/tools/` – Utilities (e.g. merge LoRA, inspect checkpoints)
-- `checkpoints/` – Local weights and tokenizer caches (e.g. `checkpoints/hf_models/`, ignored by git except `.gitkeep`)
-- `evaluation/` – Evaluation datasets and benchmark results (tracked by Git)
-  - `evaluation/eval_sets/` – Local offline evaluation question sets (JSONL)
-  - `evaluation/results/` – Model outputs and judge annotations (AlpacaEval, MT-Bench)
-  - `evaluation/logs/` – Stdout/stderr logs from running external benchmark CLI commands
-- `scripts/` – Helper scripts (e.g. download datasets, run cluster jobs)
-  - `scripts/download/` – Scripts for downloading raw datasets
-  - `scripts/bench/` – External benchmark recipes (MT-Bench / AlpacaEval2)
-  - `scripts/train/` – Cluster run templates (`sbatch`, `srun`, DPO, GRPO)
-  - `scripts/serve_local.py` – Local SSE streaming model runner for Web Sandbox
-- `frontend/` – React/Vite web application (ModelHub, Leaderboard, Articles, Sandbox, Express server, etc.)
-- `requirements.txt` – Python dependencies for the project.  
-
----
+For full procedures (adding an arch/engine/dataset/metric, Sandbox wiring), see [docs/workflows/train-eval-workflow.md](docs/workflows/train-eval-workflow.md).
 
 ## 🔧 Setup & Usage
 
@@ -77,8 +107,8 @@ Immutable constraints (non-regression) and collaboration guardrails live in `AGE
 
 1. Clone the repository and navigate into it:
    ```bash
-   git clone https://github.com/ChaoChienHung/Fine-TunedLLaMa.git  
-   cd Fine-TunedLLaMa  
+   git clone https://github.com/ChaoChienHung/Karen.git
+   cd Karen
    ```
 
 2. Create and activate a Python virtual environment (`venv`):
@@ -208,7 +238,7 @@ Then use the merged model for inference or deployment.
 
 ### Running on a GPU Cluster (Optional / Slurm)
 
-For larger experiments, you can execute training and evaluations on a GPU cluster (e.g. using Slurm and DDP). We provide templates inside `scripts/train/` based on the `skills/cluster_skill.md` guide.
+For larger experiments, you can execute training and evaluations on a GPU cluster (e.g. using Slurm and DDP). We provide templates inside `scripts/train/` based on the [slurm-cluster skill](skills/slurm-cluster/SKILL.md).
 
 #### 1. Interactive Resource Allocation & Debugging (`srun` / `salloc`)
 You can use `salloc` to allocate resources and then run your script, or execute `run_srun.sh` directly for foreground/interactive jobs:
@@ -245,11 +275,9 @@ Once the job completes, combine the profiling step files into a single HDF5 file
 sh5util -j $SLURM_JOB_ID
 ```
 
----
-
 ## 📊 Results & Benchmarking
 
-Benchmarking plan and experiment logs are tracked in `docs/dev-notes.md`.
+Evaluation tiers are specified in [docs/specs/runs-and-metrics-spec.md](docs/specs/runs-and-metrics-spec.md); research results and hypotheses are tracked in [INSIGHT.md](INSIGHT.md), with supporting notes in `docs/miscellaneous/research-notes/`. Use [docs/templates/experiment-log-templates.md](docs/templates/experiment-log-templates.md) for new experiment logs.
 
 External benchmarks (Tier 3) are run via external tools and saved under `evaluation/` for traceability:
 
@@ -257,8 +285,6 @@ External benchmarks (Tier 3) are run via external tools and saved under `evaluat
 - Model answers: `evaluation/results/model_answers/<run_name>/`
 - Judge outputs: `evaluation/results/judge/<judge_name>/`
 - Logs: `evaluation/logs/`
-
----
 
 ## 🖥️ Web Dashboard & Interactive Sandbox (`frontend/`)
 
@@ -296,6 +322,29 @@ python scripts/serve_local.py --mock
 # 2. In the Sandbox, select "Karen Llama-2-7B (LoRA/SFT)" or "Karen GPT-2 Dev (Scratch)"
 # The Express server automatically proxies the SSE stream to your local Python runner!
 ```
+
+## Documentation ownership
+
+This is the only full map of which file owns what; other files link here in one line instead of copying it. `docs/` internal classification lives in [docs/README.md](docs/README.md).
+
+- **Project and documentation entry points**
+  - `README.md`: Shared entry point (quick start, terminology, repository map, everyday workflow, usage, this map).
+  - [docs/README.md](docs/README.md): `docs/` classification, placement rules, and feature-to-doc navigation.
+  - [skills/README.md](skills/README.md): Portable skills index; each `SKILL.md` holds its own procedure.
+  - Subsystem READMEs: [scripts/bench/README.md](scripts/bench/README.md) (Tier 3 recipes), [frontend/README.md](frontend/README.md) and [frontend/LOCAL_MODEL_SCALING.md](frontend/LOCAL_MODEL_SCALING.md) (dashboard and local-model integration).
+
+- **Agent guidance and detailed docs**
+  - `AGENTS.md`: Agent essentials, repo-wide invariants, and entry points.
+  - Subsystem contracts: `docs/rules/*-rules.md` and `llm/docs/` (`jobs.md` Jobs layout, `data.md` preprocessing contract, `plan.md` research plan).
+  - `docs/agents/`: Portable agent pack (guardrails, provenance, Evals, workflows).
+  - `docs/specs/`, `docs/rules/`, `docs/workflows/`, `docs/templates/`, `docs/design/`: Exact specs, must-follow rules, step-by-step procedures, fill-in templates, and design rationale.
+  - `docs/miscellaneous/research-notes/`: Research handbooks and empirical records cited by `INSIGHT.md`.
+
+- **Research and work tracking**
+  - `INSIGHT.md`: Research insights, experiment facts, failure analyses, and hypothesis status.
+  - `HANDOFF.md`: Latest stopping point.
+  - `TODO.md`: Unfinished and long-term tasks.
+  - `REVIEW.md`: Completed work awaiting human review.
 
 ---
 

@@ -1,6 +1,6 @@
-# Guardrails
+# Non-regression Rules（如何驗證與常見踩雷點）
 
-本文件補足 `AGENTS.md` 的「如何驗證」與常見踩雷點，作為日常改動時的回歸指南。
+本文件補足 [AGENTS.md](../../AGENTS.md) 不可退化約束的「如何驗證」與常見踩雷點，作為日常改動時的回歸指南。驗收清單見 [verification-rules.md](verification-rules.md)。
 
 ## 入口與產物
 
@@ -17,12 +17,12 @@
 - 修改 loss/ppl 定義時，必須能回答：
   - 是否使用 `labels != -100` 的 masking 規則
   - 聚合方式是 token-weighted 還是 batch mean
-  - 與 `llm.eval` 的 Tier 1 是否可比；若不可比，文件需明確寫出差異與原因
+  - 與 `llm.eval` 的 Tier 1 是否可比；若不可比，在 [specs/runs-and-metrics-spec.md](../specs/runs-and-metrics-spec.md) 明確寫出差異與原因
 
 ## 資料與快取治理
 
 - `llm/` 不放靜態測資或大型資料檔
-- `data/`、`checkpoints/` 的大型快取/權重預設不進 Git
+- `llm/data/`、`checkpoints/` 的大型快取/權重預設不進 Git
 - preprocessing cache 的命名需足以區分 tokenizer/max_length/seed/split ratios，避免快取互相污染
 
 ## Wandb / Secrets
@@ -35,4 +35,3 @@
 - 前端產物治理：`frontend/node_modules/` 與 `frontend/dist/` 不進 Git
 - 本地模型推論：透過 `scripts/serve_local.py` 解耦，不影響訓練/評估核心管線
 - API 密鑰防護：`frontend/.env.local` 預設被 `.gitignore` 排除，切勿將 `GEMINI_API_KEY` 等雲端金鑰 commit 進版本控制
-

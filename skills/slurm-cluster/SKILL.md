@@ -1,3 +1,8 @@
+---
+name: slurm-cluster
+description: Slurm 21.08.5 cluster reference — core concepts, sbatch/salloc/srun/squeue/sinfo usage, job submission workflows, best practices, and HDF5 job profiling. Use when running or debugging jobs on a Slurm GPU cluster.
+---
+
 # Slurm Cluster Skills (Slurm 21.08.5)
 
 這份文件彙整了 Slurm Workload Manager (版本 21.08.5) 的核心概念、日常指令、作業提交工作流、最佳實踐，以及進階的 HDF5 效能分析工具（Profiling）。

@@ -1,6 +1,6 @@
-# Checklist
+# Verification Rules（變更驗收清單）
 
-用於 feature / refactor 的自我驗收與 code review 對齊。
+用於 feature / refactor 的自我驗收與 code review 對齊。如何驗證與常見踩雷點見 [non-regression-rules.md](non-regression-rules.md)。
 
 ## 通用
 
@@ -18,18 +18,19 @@
 ## 指標語意
 
 - 若變更 training loop / eval metrics：
-  - masking 規則、聚合方式、對齊策略已寫入 `docs/workflows.md`
+  - masking 規則、聚合方式、對齊策略已寫入 [specs/runs-and-metrics-spec.md](../specs/runs-and-metrics-spec.md)
   - `metrics.jsonl` 欄位的語意清楚且可追溯
 
 ## 資料與產物
 
 - `llm/` 未混入靜態測資/大檔案
 - `evaluation/` 的新增內容不含敏感資訊，且可被審查（model answers/judge/logs）
-- `data/`、`checkpoints/` 仍維持大檔案不進 Git
+- `llm/data/`、`checkpoints/` 仍維持大檔案不進 Git
 - `frontend/` 之 `node_modules/` 與 `dist/` 維持不進 Git，且 `npm run lint` 與 `npm run build` 通過
 
 ## 文件同步
 
 - `README.md` 的使用方式/範例與實作一致
-- `docs/dev-notes.md` 的設計取捨/實驗紀錄（若受影響）已更新
-- `docs/architecture.md` / `docs/workflows.md` / `docs/guardrails.md`（依變更範圍）已更新
+- [design/design-notes.md](../design/design-notes.md) 的設計取捨、`INSIGHT.md` 的實驗結論（若受影響）已更新
+- `docs/specs/`、`docs/workflows/`、`docs/rules/`（依變更範圍）已更新；流程見 [workflows/documentation-sync-workflow.md](../workflows/documentation-sync-workflow.md)
+- `HANDOFF.md`、`TODO.md`、`REVIEW.md` 反映最新狀態
