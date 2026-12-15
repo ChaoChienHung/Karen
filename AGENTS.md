@@ -2,6 +2,12 @@
 
 本文件是 Karen（Python 3.8+ / PyTorch + HuggingFace Transformers + PEFT；`frontend/` 為 React 19 + Vite + Express）的 Agent 根指引與**全 repo 不可退化約束（non-regression invariants）**。術語、Repository Map、日常工作流與唯一完整的文件分工表在 `README.md`；`docs/` 的分類與功能導覽在 `docs/README.md`。
 
+## Related
+
+- `README.md`：術語、Repository Map、日常工作流與文件分工表。
+- `docs/`：規格、契約、流程、指南與技術現況；從 `docs/README.md` 進入。
+- `skills/`：可攜任務流程；依下方「文件與 Skills」的方式檢查。
+
 ## 指令（Commands）
 
 先跑最小相關檢查；交付前或跨模組變更時跑完整檢查：
@@ -19,7 +25,7 @@ cd frontend && npm run lint && npm run build        # 前端 type-check 與建�
 
 ### 一律要做（Always）
 
-- 編輯前先讀 `README.md`（Terminology、Repository Map、Documentation ownership）與 `docs/README.md`（功能導覽）；接續工作時先看 `HANDOFF.md` 與 `git status --short`。
+- **先從索引進入（無條件）**：任何非瑣碎任務開始前，先做「文件與 Skills」的兩步（`docs/README.md` 路由、`skills/` 觸發條件），並讀 `README.md`（術語、Repository Map、文件分工）。接手工作時讀 `HANDOFF.md` 並核對 `git status --short`。
 - 修改某區域前，先讀 `docs/README.md` 導向的子系統契約；`llm/` 內部契約另見 `llm/docs/`（`jobs.md`、`data.md`）。
 - 文件要整體一致：編輯任何文件時讀周邊段落，避免矛盾、重複或局部補丁。
 - 完成前檢查 diff、相關指令輸出、`runs/<run_name>/` 產物與（UI 變更時）桌機與手機畫面；回報已驗證與未驗證的部分。
@@ -41,22 +47,12 @@ cd frontend && npm run lint && npm run build        # 前端 type-check 與建�
 
 ## 文件與 Skills（Documentation & Skills）
 
-細節規則委派到專門文件，根文件保持精簡但不丟規則。
+本文件不放「任務 → 文件」的路由：路由集中在一處，才能持續增加而不讓本文件膨脹。沒有 Agent 會自動載入這兩個資料夾，所以任何非瑣碎任務開始前：
 
-`docs/` 包含：
+1. **`docs/`**：讀 `docs/README.md`，並打開它為這個任務指向的每份文件。新增路由時改 `docs/README.md`，不改本文件。
+2. **`skills/`**：用 `grep -H '^description:' skills/*/SKILL.md` 列出觸發條件；描述中的 `Use when ...` 符合任務時，完整讀該 `SKILL.md` 並照做，依它指示打開 `references/`。新增 skill 不需要在其他地方加路由。
 
-- 規格與架構（`specs/`）、必須遵守的契約與護欄（`rules/`）
-- 本 repo 專屬的逐步流程（`workflows/`）、填寫範本（`templates/`）
-- 設計理由（`design/`）、研究實證紀錄（`miscellaneous/research-notes/`），以及可攜 Agent 套組（`agents/`）
-
-修改前用 `docs/README.md` 找到相關文件與子系統契約。研究洞見與假設的真相來源是根目錄 `INSIGHT.md`。
-
-`skills/` 包含：
-
-- 可攜、自足、可在任何 repo 使用的 skills（`SKILL.md`，選配 `references/`、`scripts/`、`assets/`）
-- 不放 repo 專屬流程：那些放在 `docs/workflows/`（放置規則見 `docs/README.md`）
-
-用 `skills/README.md` 找到適用的 skill 與其 `SKILL.md` 入口。
+本 repo 專屬流程放 `docs/workflows/`；可攜、自足的流程放 `skills/`（放置規則見 `docs/README.md`）。研究洞見與假設的真相來源是根目錄 `INSIGHT.md`。
 
 ## 全 repo 不可退化約束（Repo-wide non-regression invariants）
 
