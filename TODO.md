@@ -6,6 +6,8 @@
 - 只在影響實作時記錄範圍與相依。
 - 長期想法留在這裡，直到被接受、否決或完成；已完成待驗收的項目移到 `REVIEW.md`，目前停點看 `HANDOFF.md`。
 - 不可退化約束（單一 train/eval 入口、共享 dataset pipeline、`runs/<run_name>/` 追溯、wandb 預設關閉）見 `AGENTS.md`，任何任務都不得破壞。
+- 一個任務可以是大方向，底下再縮排兩格列出選填子項（`  - [ ]`）；子項是朝父項推進的步驟時，驗收條件寫在父項，子項各自交付時寫在子項。
+- 子項全部勾選或刪除後才勾父項；`python3 tools/check_docs.py` 會標出「父項已勾、子項未勾」。
 
 ## 任務分類（Task classification）
 
