@@ -378,7 +378,7 @@ Fine‐tuning large language models from scratch is expensive. Using PEFT approa
 
 ## 📄 License
 
-Specify license here (e.g., MIT, Apache 2.0) depending on your preference.  
+Project software is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). Third-party models and datasets retain their own licenses.  
 If no license file included, consider adding one to clarify usage rights.
 
 ---
