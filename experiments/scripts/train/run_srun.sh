@@ -15,7 +15,7 @@
 #                salloc -N1 -n1 --gres=gpu:1 -c 8 --mem=32G -p gpu -t 01:00:00 bash
 #             2. 進入配發的節點 Shell 後，執行此腳本或直接跑 python 命令：
 #                source venv/bin/activate && cd experiments
-#                python -m llm.train --arch Llama-2-7b --engine trainer
+#                python -m Generation.<家族>.<變體>.train --arch Llama-2-7b --engine trainer
 #             3. 偵錯完畢後輸入 `exit` 釋放資源。
 # ==============================================================================
 
@@ -52,7 +52,7 @@ cd experiments || exit 1
 # 【模式 A: 使用 srun 直接在計算節點執行單卡訓練】
 echo "[srun] Starting training on allocated node..."
 srun -p gpu --gres=gpu:1 -c 4 --mem=16G -t 02:00:00 -u \
-    python -m llm.train \
+    python -m Generation.<家族>.<變體>.train \
         --arch Llama-2-7b \
         --engine trainer \
         --run_name llama_srun_run \
@@ -62,7 +62,7 @@ srun -p gpu --gres=gpu:1 -c 4 --mem=16G -t 02:00:00 -u \
 # 若要使用多卡 (例如 2 張 GPU) 並使用 torchrun 分散式框架，請註解上面模式 A，改用以下命令：
 # 註：此時 srun 可以用來啟動單個 torchrun 指令，torchrun 會在被配發的節點上管理 GPU 通訊。
 # srun -p gpu --gres=gpu:2 -c 8 --mem=32G -t 02:00:00 -u \
-#     torchrun --nproc_per_node=2 -m llm.train \
+#     torchrun --nproc_per_node=2 -m Generation.<家族>.<變體>.train \
 #         --arch Llama-2-7b \
 #         --engine trainer \
 #         --run_name llama_srun_ddp_run \

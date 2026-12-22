@@ -71,7 +71,7 @@ cd experiments
 # ------------------------------------------------------------------------------
 # 【模式 A: 單卡 (Single GPU) 訓練】
 # 適合偵錯與小模型，或是 LoRA 微調 (8-bit)
-python -m llm.train \
+python -m Generation.<家族>.<變體>.train \
     --arch Llama-2-7b \
     --engine trainer \
     --run_name llama_sft_run \
@@ -82,7 +82,7 @@ python -m llm.train \
 # 這裡以 2 張 GPU 為例 (--nproc_per_node 需與 --gres=gpu 數量一致)：
 # torchrun \
 #     --nproc_per_node=2 \
-#     -m llm.train \
+#     -m Generation.<家族>.<變體>.train \
 #     --arch Llama-2-7b \
 #     --engine trainer \
 #     --run_name llama_ddp_run \

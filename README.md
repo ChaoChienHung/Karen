@@ -4,18 +4,18 @@ This repository is a personal LLM lab. It supports both pretrained fine‑tuning
 
 ## Quick start
 
-Python commands in this README run from `experiments/`, and paths such as `llm/`, `runs/`, `evaluation/`, and `scripts/` are relative to it.
+Python commands in this README run from `experiments/`, and paths such as `Generation/`, `runs/`, `evaluation/`, and `scripts/` are relative to it.
 
 1. Install Python 3.8+ and run `pip install -r requirements.txt` (details in [Setup & Usage](#-setup--usage)).
 2. Download data: `python scripts/download/download_dolly.py --dataset_name databricks/databricks-dolly-15k`.
-3. Train: `python -m llm.train --arch gpt2 --engine trainer`.
-4. Evaluate: `python -m llm.eval --run_dir runs/<run_name>` and inspect `runs/<run_name>/eval/`.
+3. Train: `python -m Generation.<家族>.<變體>.train --arch gpt2 --engine trainer`.
+4. Evaluate: `python -m Generation.core.eval --run_dir runs/<run_name>` and inspect `runs/<run_name>/eval/`.
 
 ## 🚀 Highlights
 
 - Pretrained path: HuggingFace `from_pretrained` + LoRA (optionally 8-bit).  
 - Scratch path: mini GPT2/Llama implemented in PyTorch, trainable with Trainer or a custom loop.  
-- Single training entry: `python -m llm.train` with `--arch/--engine` switching.  
+- Single training entry: `python -m Generation.<家族>.<變體>.train` with `--arch/--engine` switching.  
 - Same dataset pipeline shared across architectures.  
 - Wandb is optional (off by default).
 - Every run is traceable under `runs/<run_name>/` (args/env/logs/metrics/checkpoints).
@@ -26,10 +26,10 @@ Python commands in this README run from `experiments/`, and paths such as `llm/`
 Shared vocabulary for humans and agents (exact definitions live in [docs/specs/](docs/specs/)):
 
 - **Run**: one training invocation; everything it produces lives under `runs/<run_name>/`, the single traceability root.
-- **Job**: the train/eval unit in `llm/`'s Jobs abstraction; a train job mirrors to `llm/train/jobs/<job_name>/`, an eval job to `llm/eval/results/<eval_job_name>/` (see `llm/docs/jobs.md`).
+- **Job**: the train/eval unit in `Generation/`'s Jobs abstraction; a train job mirrors to `Generation/jobs/<job_name>/`, an eval job to `Generation/core/eval/results/<eval_job_name>/` (see `Generation/docs/jobs.md`).
 - **Arch / Engine**: `--arch` picks a model architecture (pretrained HF or scratch); `--engine` picks `trainer` (HF Trainer) or `loop` (custom PyTorch loop).
 - **Scratch model**: a mini GPT2/Llama built in PyTorch (`gpt2-dev`, `llama-dev`), as opposed to a pretrained HF model.
-- **Tier 0–3**: evaluation levels — smoke generations, masked loss/ppl, offline instruction-follow tests (all in `llm.eval`), and external benchmarks / LLM-as-a-judge (`scripts/bench/`).
+- **Tier 0–3**: evaluation levels — smoke generations, masked loss/ppl, offline instruction-follow tests (all in `Generation.core.eval`), and external benchmarks / LLM-as-a-judge (`scripts/bench/`).
 - **SSOT**: single source of truth — `metrics.jsonl` for run metrics, `evaluation/` for offline eval sets and benchmark artifacts.
 
 ## 🧩 Models (Architectures)
@@ -51,8 +51,9 @@ Karen/
 │   ├── web/                   # React/Vite/Express dashboard (ModelHub, Leaderboard, Articles, Sandbox)
 │   └── cli.py                 # Run a feature on a JSON request
 ├── experiments/               # Train and compare models; run Python commands from here
-│   ├── llm/                   # Core Python package: train/, eval/, engines/, architectures/, preprocessing/,
-│   │                          #   rewards/, tools/, docs/ (contracts), data/ (git-ignored)
+│   ├── Generation/            # The module under study: GPT2/ and Llama/, each with pretrained/ and
+│   │                          #   scratch/ variants; core/ holds the training loop, dataset, engines,
+│   │                          #   evaluation and rewards; docs/ (contracts), data/ (git-ignored)
 │   ├── runs/                  # Run outputs and traceability root (git-ignored)
 │   ├── checkpoints/           # Local weights and tokenizer caches (git-ignored except `.gitkeep`)
 │   ├── evaluation/            # Offline eval sets, benchmark answers, judge outputs, logs (tracked)
@@ -76,17 +77,17 @@ Karen/
 ## Everyday workflow
 
 1. Download or prepare a dataset → pass it with `--dataset_path`.
-2. Train → `python -m llm.train ... --run_name <name>`.
-3. Evaluate → `python -m llm.eval --run_dir runs/<name>`.
+2. Train → `python -m Generation.<家族>.<變體>.train ... --run_name <name>`.
+3. Evaluate → `python -m Generation.core.eval --run_dir runs/<name>`.
 4. For inference or deployment → merge LoRA or use the output weights directly; optionally stream them into the dashboard Sandbox.
 
 ### Common commands
 
 ```bash
-python -m llm.train --help                                   # All training flags
-python -m llm.train --arch gpt2-dev --engine trainer         # Fast scratch-model iteration
-python -m llm.eval --run_dir runs/<run_name>                 # Tier 0/1/2 evaluation
-python -m llm.tools.merge_lora --adapter_dir <adapter> --output_dir checkpoints/merged
+python -m Generation.<家族>.<變體>.train --help                                   # All training flags
+python -m Generation.<家族>.<變體>.train --arch gpt2-dev --engine trainer         # Fast scratch-model iteration
+python -m Generation.core.eval --run_dir runs/<run_name>                 # Tier 0/1/2 evaluation
+python -m Generation.core.tools.merge_lora --adapter_dir <adapter> --output_dir checkpoints/merged
 python scripts/serve_local.py --mock                         # Local SSE runner for the Sandbox
 cd ../app/web && npm run dev                                   # Dashboard at http://localhost:3000
 ```
@@ -124,11 +125,11 @@ For full procedures (adding an arch/engine/dataset/metric, Sandbox wiring), see 
 
 4. *(Optional)* If you plan to fine-tune or evaluate the **LLaMA-2-7B** model (which requires additional PEFT, quantization, and evaluation packages), install the model-specific requirements:
    ```bash
-   pip install -r experiments/llm/architectures/llama_2_7b/requirements.txt
+   pip install -r experiments/Generation/Llama/pretrained/requirements.txt
    ```
 ### Configuration
 
-Most settings are passed via CLI flags. The recommended interface is `python -m llm.train --help`.
+Most settings are passed via CLI flags. The recommended interface is `python -m Generation.<家族>.<變體>.train --help`.
 
 ### Running Training
 
@@ -139,32 +140,32 @@ python scripts/download/download_dolly.py --dataset_name databricks/databricks-d
 
 Use local dataset (optional):
 ```bash
-python -m llm.train --dataset_path llm/data/raw_data/dolly
+python -m Generation.<家族>.<變體>.train --dataset_path Generation/data/raw_data/dolly
 ```
 
 Pretrained LLaMA (default):
 ```bash
-python -m llm.train --arch Llama-2-7b --engine trainer
+python -m Generation.<家族>.<變體>.train --arch Llama-2-7b --engine trainer
 ```
 
 Pretrained GPT2:
 ```bash
-python -m llm.train --arch gpt2 --engine trainer
+python -m Generation.<家族>.<變體>.train --arch gpt2 --engine trainer
 ```
 
 Dev GPT2 (from scratch):
 ```bash
-python -m llm.train --arch gpt2-dev --engine trainer --scratch_d_model 256 --scratch_n_layer 6 --scratch_n_head 8
+python -m Generation.<家族>.<變體>.train --arch gpt2-dev --engine trainer --scratch_d_model 256 --scratch_n_layer 6 --scratch_n_head 8
 ```
 
 Dev Llama (from scratch):
 ```bash
-python -m llm.train --arch llama-dev --engine loop --scratch_d_model 256 --scratch_n_layer 6 --scratch_n_head 8
+python -m Generation.<家族>.<變體>.train --arch llama-dev --engine loop --scratch_d_model 256 --scratch_n_layer 6 --scratch_n_head 8
 ```
 
 Multi‑GPU (DDP, Trainer):
 ```bash
-torchrun --nproc_per_node 2 -m llm.train --arch Llama-2-7b --engine trainer
+torchrun --nproc_per_node 2 -m Generation.<家族>.<變體>.train --arch Llama-2-7b --engine trainer
 ```
 
 ### Outputs / Checkpoints
@@ -191,13 +192,13 @@ By default, training outputs are written under `runs/` (override with `--output_
 Wandb is optional and off by default. Enable it with either:
 
 ```bash
-python -m llm.train ... --wandb --wandb_project llm-lab
+python -m Generation.<家族>.<變體>.train ... --wandb --wandb_project llm-lab
 ```
 
 or:
 
 ```bash
-WANDB_ENABLED=1 python -m llm.train ...
+WANDB_ENABLED=1 python -m Generation.<家族>.<變體>.train ...
 ```
 
 Login / Auth:
@@ -218,7 +219,7 @@ Do not commit API keys into this repository.
 
 Evaluate a training run directory:
 ```bash
-python -m llm.eval --run_dir runs/<run_name>
+python -m Generation.core.eval --run_dir runs/<run_name>
 ```
 
 Outputs:
@@ -230,7 +231,7 @@ Outputs:
 
 You can merge the LoRA weights into the base model for inference using:
 ```bash
-python -m llm.tools.merge_lora --adapter_dir <path-to-adapter> --output_dir checkpoints/merged
+python -m Generation.core.tools.merge_lora --adapter_dir <path-to-adapter> --output_dir checkpoints/merged
 ```
 
 Then use the merged model for inference or deployment.
@@ -249,7 +250,7 @@ You can use `salloc` to allocate resources and then run your script, or execute 
 salloc -N1 -n1 --gres=gpu:1 -c 8 --mem=32G -p gpu -t 01:00:00 bash
 # Inside the allocated shell:
 source venv/bin/activate && cd experiments
-python -m llm.train --arch Llama-2-7b --engine trainer --run_name llama_interactive_run
+python -m Generation.<家族>.<變體>.train --arch Llama-2-7b --engine trainer --run_name llama_interactive_run
 exit
 ```
 See `scripts/train/run_srun.sh` for details on modifying GPU counts or changing hyperparameters.
@@ -334,7 +335,7 @@ This is the only full map of which file owns what; other files link here in one 
 
 - **Agent guidance and detailed docs**
   - `AGENTS.md`: Agent essentials, repo-wide invariants, and entry points.
-  - Subsystem contracts: `docs/rules/*-rules.md` and `llm/docs/` (`jobs.md` Jobs layout, `data.md` preprocessing contract, `plan.md` research plan).
+  - Subsystem contracts: `docs/rules/*-rules.md` and `Generation/docs/` (`jobs.md` Jobs layout, `data.md` preprocessing contract, `plan.md` research plan).
   - `docs/agents/`: Portable agent pack (guardrails, provenance, Evals, workflows).
   - `docs/specs/`, `docs/rules/`, `docs/workflows/`, `docs/templates/`, `docs/design/`: Exact specs, must-follow rules, step-by-step procedures, fill-in templates, and design rationale.
   - `docs/miscellaneous/research-notes/`: Research handbooks and empirical records cited by `INSIGHT.md`.

@@ -2,25 +2,25 @@
 
 本文件把日常協作需要「可執行」的流程固定下來，讓不同人/不同時間的變更能一致落地。產物與指標的精確定義見 [specs/runs-and-metrics-spec.md](../specs/runs-and-metrics-spec.md)；快速上手指令見根目錄 `README.md`。
 
-> 以下 `llm/`、`runs/`、`evaluation/`、`scripts/`、`checkpoints/` 都在 `experiments/` 底下，Python 指令也從那裡執行。
+> 以下 `Generation/`、`runs/`、`evaluation/`、`scripts/`、`checkpoints/` 都在 `experiments/` 底下，Python 指令也從那裡執行。
 
 ## 訓練（Training）
 
-- 唯一入口：`python -m llm.train`
+- 唯一入口：`python -m Generation.<家族>.<變體>.train`
 - 典型決策點
   - 選擇模型：`--arch <arch>`
   - 選擇引擎：`--engine trainer|loop`
-  - 選擇 run / job 名稱：`--run_name <name>`（產物以 `runs/<name>/` 為 SSOT，並鏡像於 `llm/train/jobs/<name>/`）
-  - dataset 來源：`--dataset_path ...` 或下載到 `llm/data/raw_data/` 後再指向本地路徑
+  - 選擇 run / job 名稱：`--run_name <name>`（產物以 `runs/<name>/` 為 SSOT，並鏡像於 `Generation/jobs/<name>/`）
+  - dataset 來源：`--dataset_path ...` 或下載到 `Generation/data/raw_data/` 後再指向本地路徑
 
 ### Run / Job 產物（必須落地）
 
-`runs/<run_name>/`（與 `llm/train/jobs/<job_name>/`）必須落地 `args.json`、`env.json`、`train.rank<RANK>.log`、`metrics.jsonl`；定義見 [specs/runs-and-metrics-spec.md](../specs/runs-and-metrics-spec.md)。
+`runs/<run_name>/`（與 `Generation/jobs/<job_name>/`）必須落地 `args.json`、`env.json`、`train.rank<RANK>.log`、`metrics.jsonl`；定義見 [specs/runs-and-metrics-spec.md](../specs/runs-and-metrics-spec.md)。
 
 ## 評估（Evaluation）
 
-- 唯一入口：`python -m llm.eval --run_dir runs/<run_name>`
-- 輸出位置：`runs/<run_name>/eval/`，並自動鏡射記錄至 `llm/eval/results/<eval_job_name>/`
+- 唯一入口：`python -m Generation.core.eval --run_dir runs/<run_name>`
+- 輸出位置：`runs/<run_name>/eval/`，並自動鏡射記錄至 `Generation/core/eval/results/<eval_job_name>/`
   - `metrics.json`
   - `instruction_eval.jsonl`
   - `exact_match_eval.jsonl`
@@ -35,8 +35,8 @@ loss/ppl 的 masking、聚合方式與跨 engine 對齊規則見 [specs/runs-and
 ### 新增/修改 `--arch`（模型）
 
 - 必須滿足
-  - `python -m llm.train --arch <new>` 可跑通（trainer 與/或 loop）
-  - `python -m llm.eval --run_dir runs/<run_name>` 能載入並產生 eval 產物
+  - `python -m Generation.<家族>.<變體>.train --arch <new>` 可跑通（trainer 與/或 loop）
+  - `python -m Generation.core.eval --run_dir runs/<run_name>` 能載入並產生 eval 產物
 - 必須同步更新
   - `README.md`：Models 表與使用範例（新增 arch 的定位與注意事項）
   - [specs/architecture-spec.md](../specs/architecture-spec.md)：模組邊界（新增模型屬於 pretrained 或 scratch）
@@ -45,7 +45,7 @@ loss/ppl 的 masking、聚合方式與跨 engine 對齊規則見 [specs/runs-and
 ### 新增/修改 `--engine`（訓練引擎）
 
 - 必須滿足
-  - 仍由 `python -m llm.train --engine <new>` 觸發（不新增第二入口）
+  - 仍由 `python -m Generation.<家族>.<變體>.train --engine <new>` 觸發（不新增第二入口）
   - 產物仍落在 `runs/<run_name>/`，且 observability 檔案齊全
   - 指標語意可對齊（至少能對應到 Tier 1 masked loss/ppl）
 - 必須同步更新
@@ -58,7 +58,7 @@ loss/ppl 的 masking、聚合方式與跨 engine 對齊規則見 [specs/runs-and
   - 同一份 preprocessing contract 同時支援 pretrained 與 scratch 路徑
   - tokenized cache 命名可辨識、可重用、可避免不同設定互相污染
 - 必須同步更新
-  - `llm/docs/data.md` 與本文件：dataset contract（欄位、模板、labels masking）
+  - `Generation/docs/data.md` 與本文件：dataset contract（欄位、模板、labels masking）
   - [design/design-notes.md](../design/design-notes.md)：設計取捨（若涉及語意變更）；實驗紀錄用 [templates/experiment-log-templates.md](../templates/experiment-log-templates.md)
 
 ### 新增離線評估集 / benchmark recipe

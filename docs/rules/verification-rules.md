@@ -5,7 +5,7 @@
 ## 通用
 
 - 變更類型已被清楚描述（新增 arch/engine/dataset/metric/recipe/重構）
-- 變更沒有引入第二套訓練/評估入口（仍走 `python -m llm.train` / `python -m llm.eval`）
+- 變更沒有繞過 `Generation/core/` 的訓練迴圈與資料管線，也沒有新增第二套評估入口（仍走 `python -m Generation.core.eval`）
 - `AGENTS.md` 的不可退化原則沒有被破壞；若需要擴充契約，先更新文件再改程式
 
 ## 可追溯性
@@ -23,9 +23,9 @@
 
 ## 資料與產物
 
-- `llm/` 未混入靜態測資/大檔案
+- `Generation/` 未混入靜態測資/大檔案
 - `evaluation/` 的新增內容不含敏感資訊，且可被審查（model answers/judge/logs）
-- `llm/data/`、`checkpoints/` 仍維持大檔案不進 Git
+- `Generation/data/`、`checkpoints/` 仍維持大檔案不進 Git
 - `app/web/` 之 `node_modules/` 與 `dist/` 維持不進 Git，且 `npm run lint` 與 `npm run build` 通過
 
 ## 文件同步

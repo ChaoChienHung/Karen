@@ -10,12 +10,12 @@ Assignment7.md
 __pycache__
 /experiments/data/**
 !/experiments/data/**/.gitkeep
-/experiments/llm/data/**
-!/experiments/llm/data/**/.gitkeep
-/experiments/llm/train/jobs/**
-!/experiments/llm/train/jobs/**/.gitkeep
-/experiments/llm/eval/results/**
-!/experiments/llm/eval/results/**/.gitkeep
+/experiments/Generation/data/**
+!/experiments/Generation/data/**/.gitkeep
+/experiments/Generation/jobs/**
+!/experiments/Generation/jobs/**/.gitkeep
+/experiments/Generation/core/eval/results/**
+!/experiments/Generation/core/eval/results/**/.gitkeep
 /experiments/runs/**
 /experiments/checkpoint-1128
 /experiments/lora_out_adapter
@@ -35,6 +35,9 @@ experiments/Pipeline/**/runs/*/*
 !experiments/Pipeline/**/runs/*/validation/
 !experiments/Pipeline/**/runs/*/test/
 experiments/cache/
+
+# Before 2026-12-23 the module was experiments/llm/; keep old checkouts clean
+/experiments/llm/
 
 # Before 2026-12-22 these were at the root; keep them out of git in older checkouts
 /checkpoints/

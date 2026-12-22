@@ -23,7 +23,7 @@
 
 - CLI flags/語意變更：`README.md` + [train-eval-workflow.md](train-eval-workflow.md)（必要時加 migration/替代路徑）
 - 新增 arch/engine：`README.md`（Models/usage）+ [specs/architecture-spec.md](../specs/architecture-spec.md)（模組邊界）+ [rules/verification-rules.md](../rules/verification-rules.md)
-- dataset pipeline 調整：`llm/docs/data.md`（dataset contract）+ [train-eval-workflow.md](train-eval-workflow.md) + [design/design-notes.md](../design/design-notes.md)（設計取捨/實驗）
+- dataset pipeline 調整：`Generation/docs/data.md`（dataset contract）+ [train-eval-workflow.md](train-eval-workflow.md) + [design/design-notes.md](../design/design-notes.md)（設計取捨/實驗）
 - 評估指標/tiers 調整：[specs/runs-and-metrics-spec.md](../specs/runs-and-metrics-spec.md)（指標語意）+ [design/design-notes.md](../design/design-notes.md)（benchmark 設計理由）
 - 新增 metrics 欄位：[specs/runs-and-metrics-spec.md](../specs/runs-and-metrics-spec.md) 定義語意與聚合方式
 

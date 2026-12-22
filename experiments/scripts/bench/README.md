@@ -1,6 +1,6 @@
 # External Bench Recipes (Tier 3)
 
-These benchmarks are intentionally kept outside `python -m llm.eval` to keep the core evaluation entrypoint stable and cheap (Tier 0/1/2).
+These benchmarks are intentionally kept outside `python -m Generation.core.eval` to keep the core evaluation entrypoint stable and cheap (Tier 0/1/2).
 
 All outputs should be stored under:
 

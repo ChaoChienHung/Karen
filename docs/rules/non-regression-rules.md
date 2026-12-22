@@ -4,9 +4,9 @@
 
 ## 入口與產物
 
-- 不要新增第二套入口
-  - 訓練：只能是 `python -m llm.train`
-  - 評估：只能是 `python -m llm.eval --run_dir runs/<run_name>`
+- 不要繞過共用程式，也不要新增第二套評估入口
+  - 訓練：各變體有自己的 `train.py`，但訓練迴圈、資料管線與 run 版面只能來自 `Generation/core/`
+  - 評估：只能是 `python -m Generation.core.eval --run_dir runs/<run_name>`
 - 不要讓產物散落根目錄
   - 任何訓練/評估落地，都以 `runs/<run_name>/` 為中心
   - 外部 benchmark 產物集中到 `evaluation/`
@@ -17,12 +17,12 @@
 - 修改 loss/ppl 定義時，必須能回答：
   - 是否使用 `labels != -100` 的 masking 規則
   - 聚合方式是 token-weighted 還是 batch mean
-  - 與 `llm.eval` 的 Tier 1 是否可比；若不可比，在 [specs/runs-and-metrics-spec.md](../specs/runs-and-metrics-spec.md) 明確寫出差異與原因
+  - 與 `Generation.core.eval` 的 Tier 1 是否可比；若不可比，在 [specs/runs-and-metrics-spec.md](../specs/runs-and-metrics-spec.md) 明確寫出差異與原因
 
 ## 資料與快取治理
 
-- `llm/` 不放靜態測資或大型資料檔
-- `llm/data/`、`checkpoints/` 的大型快取/權重預設不進 Git
+- `Generation/` 的程式資料夾不放靜態測資或大型資料檔
+- `Generation/data/`、`checkpoints/` 的大型快取/權重預設不進 Git
 - preprocessing cache 的命名需足以區分 tokenizer/max_length/seed/split ratios，避免快取互相污染
 
 ## Wandb / Secrets

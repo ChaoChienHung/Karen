@@ -57,7 +57,7 @@ def _load_karen_model(run_dir: str | None, arch: str | None):
     global _GLOBAL_MODEL, _GLOBAL_TOKENIZER
     if run_dir or arch:
         try:
-            from llm.eval.__main__ import _build_arg_parser, _load_model_and_tokenizer
+            from Generation.core.eval.__main__ import _build_arg_parser, _load_model_and_tokenizer
             args = _build_arg_parser().parse_args([])
             args.run_dir = run_dir
             args.arch = arch

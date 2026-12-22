@@ -3,7 +3,7 @@
 ## 快照（Snapshot）
 
 - Updated: 2026-12-22. Branch: `main`.
-- Stopping point: repo 已分成 `experiments/`（訓練與比較）與 `app/`（使用）。叢集上的舊 checkout 更新後，要先把 `runs/`、`checkpoints/`、`llm/data/` 移到 `experiments/` 底下。Slurm 範本尚未實際提交過。
+- Stopping point: repo 已分成 `experiments/`（訓練與比較）與 `app/`（使用）。叢集上的舊 checkout 更新後，要先把 `runs/`、`checkpoints/`、`Generation/data/` 移到 `experiments/` 底下。Slurm 範本尚未實際提交過。
 - Working tree: 無需保留的本地變更。以 `git status --short` 確認；本 handoff 可能已過期。
 
 文件移動對照（2026-12-02，供尋找舊路徑）：

@@ -1,12 +1,12 @@
 # Runs & Metrics Spec
 
-本文件定義 `runs/<run_name>/` 的觀測檔、評估 tiers 與產物布局，以及指標語意。模組邊界見 [architecture-spec.md](architecture-spec.md)；Jobs 鏡像布局見 `llm/docs/jobs.md`；操作步驟見 [workflows/train-eval-workflow.md](../workflows/train-eval-workflow.md)。
+本文件定義 `runs/<run_name>/` 的觀測檔、評估 tiers 與產物布局，以及指標語意。模組邊界見 [architecture-spec.md](architecture-spec.md)；Jobs 鏡像布局見 `Generation/docs/jobs.md`；操作步驟見 [workflows/train-eval-workflow.md](../workflows/train-eval-workflow.md)。
 
-> 以下 `llm/`、`runs/`、`evaluation/`、`scripts/`、`checkpoints/` 都在 `experiments/` 底下，Python 指令也從那裡執行。
+> 以下 `Generation/`、`runs/`、`evaluation/`、`scripts/`、`checkpoints/` 都在 `experiments/` 底下，Python 指令也從那裡執行。
 
 ## Training Observability（Logging / Metrics）
 
-每次訓練會在 `runs/<run_name>/` 產出可追溯的觀測檔，方便長跑與事後比較（兩個 engine 行為一致；同時鏡像於 `llm/train/jobs/<job_name>/`）：
+每次訓練會在 `runs/<run_name>/` 產出可追溯的觀測檔，方便長跑與事後比較（兩個 engine 行為一致；同時鏡像於 `Generation/jobs/<job_name>/`）：
 
 - `args.json`：當次 run 的 CLI 參數快照
 - `env.json`：環境快照（python/torch/transformers/cuda、DDP rank/world size、git commit）
@@ -47,7 +47,7 @@ Goal: a single evaluation entrypoint that outputs both Tier 1 (loss/ppl) and Tie
 ## Default Artifacts Layout
 
 - Training outputs: `runs/<run_name>/`
-- Evaluation outputs: `runs/<run_name>/eval/`（並鏡射記錄至 `llm/eval/results/<eval_job_name>/`）
+- Evaluation outputs: `runs/<run_name>/eval/`（並鏡射記錄至 `Generation/core/eval/results/<eval_job_name>/`）
   - `metrics.json`
   - `instruction_eval.jsonl`
   - `exact_match_eval.jsonl`
@@ -62,4 +62,4 @@ Goal: a single evaluation entrypoint that outputs both Tier 1 (loss/ppl) and Tie
 - 若在 training loop 內新增/調整 val_loss 定義，或新增任何 metrics 欄位，必須在此文件更新：
   - 聚合方式（token-weighted / batch mean / micro/macro）
   - masking 規則（哪些 tokens 會被排除）
-  - 與 `llm.eval` 的 Tier 1 是否一致；若不可比，寫出差異與原因
+  - 與 `Generation.core.eval` 的 Tier 1 是否一致；若不可比，寫出差異與原因

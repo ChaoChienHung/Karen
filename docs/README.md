@@ -2,13 +2,13 @@
 
 這裡按功能指出「先讀什麼」與「實作大致在哪裡」。術語、資料夾責任與各份根文件（`AGENTS.md`、`HANDOFF.md`、`TODO.md`、`REVIEW.md`、`INSIGHT.md`）負責什麼，見根目錄 [README.md](../README.md) 的 Terminology、Repository Map 與 Documentation ownership。本頁只管 `docs/` 內部的分類與功能導覽，不是逐檔清單。不可退化約束以根目錄 `AGENTS.md` 為準。
 
-> 以下 `llm/`、`runs/`、`evaluation/`、`scripts/`、`checkpoints/` 都在 `experiments/` 底下，Python 指令也從那裡執行。
+> 以下 `Generation/`、`runs/`、`evaluation/`、`scripts/`、`checkpoints/` 都在 `experiments/` 底下，Python 指令也從那裡執行。
 
 ## 依任務查找（Find by task）
 
 - 修改專案文件前：讀 [rules/documentation-rules.md](rules/documentation-rules.md)，並閱讀受影響文件的上下文。
 - 完成涉及行為、介面、資料、工作流程或文件的變更時：依 [workflows/documentation-sync-workflow.md](workflows/documentation-sync-workflow.md) 檢查需要同步的文件。
-- 修改功能或子系統前：依下方功能導覽閱讀對應契約；修改 `llm/` 內部時另讀 `llm/docs/`。
+- 修改功能或子系統前：依下方功能導覽閱讀對應契約；修改 `Generation/` 內部時另讀 `Generation/docs/`。
 - 交付前驗收：[rules/verification-rules.md](rules/verification-rules.md)、[rules/non-regression-rules.md](rules/non-regression-rules.md)。
 - 尋找本 repo 的操作流程：查 `workflows/`；尋找可攜的 skill：查 [skills/README.md](../skills/README.md)。
 
@@ -16,11 +16,11 @@
 
 | 功能／工作範圍 | 主要資料夾 | 從這裡開始讀 |
 | --- | --- | --- |
-| 訓練（arch / engine / Jobs） | `llm/train/`、`llm/engines/`、`llm/architectures/` | [workflows/train-eval-workflow.md](workflows/train-eval-workflow.md)、[specs/architecture-spec.md](specs/architecture-spec.md)、[specs/runs-and-metrics-spec.md](specs/runs-and-metrics-spec.md)；Jobs 布局見 `llm/docs/jobs.md`。 |
-| 評估（Tier 0–2）與指標語意 | `llm/eval/`、`evaluation/eval_sets/` | [specs/runs-and-metrics-spec.md](specs/runs-and-metrics-spec.md)、[workflows/train-eval-workflow.md](workflows/train-eval-workflow.md)。 |
+| 訓練（arch / engine / Jobs） | `Generation/core/train.py`、`Generation/core/engines/`、`Generation/<家族>/<變體>/` | [workflows/train-eval-workflow.md](workflows/train-eval-workflow.md)、[specs/architecture-spec.md](specs/architecture-spec.md)、[specs/runs-and-metrics-spec.md](specs/runs-and-metrics-spec.md)；Jobs 布局見 `Generation/docs/jobs.md`。 |
+| 評估（Tier 0–2）與指標語意 | `Generation/core/eval/`、`evaluation/eval_sets/` | [specs/runs-and-metrics-spec.md](specs/runs-and-metrics-spec.md)、[workflows/train-eval-workflow.md](workflows/train-eval-workflow.md)。 |
 | 外部 benchmark（Tier 3）與 judge | `scripts/bench/`、`evaluation/` | `scripts/bench/README.md`、[specs/runs-and-metrics-spec.md](specs/runs-and-metrics-spec.md)、[design/design-notes.md](design/design-notes.md)（評估資產重構理由）。 |
-| 資料管線與快取 | `llm/preprocessing/`、`llm/data/`、`scripts/download/` | `llm/docs/data.md`、[rules/non-regression-rules.md](rules/non-regression-rules.md)（快取治理）。 |
-| 可驗證獎勵（RLVR / DPO / GRPO） | `llm/rewards/`、`scripts/train/` | [specs/architecture-spec.md](specs/architecture-spec.md)、根目錄 `INSIGHT.md`。 |
+| 資料管線與快取 | `Generation/core/preprocessing/`、`Generation/data/`、`scripts/download/` | `Generation/docs/data.md`、[rules/non-regression-rules.md](rules/non-regression-rules.md)（快取治理）。 |
+| 可驗證獎勵（RLVR / DPO / GRPO） | `Generation/core/rewards/`、`scripts/train/` | [specs/architecture-spec.md](specs/architecture-spec.md)、根目錄 `INSIGHT.md`。 |
 | 叢集執行（Slurm / DDP） | `scripts/train/` | 根目錄 `README.md` 的 GPU Cluster 段落、[skills/slurm-cluster/SKILL.md](../skills/slurm-cluster/SKILL.md)。 |
 | Web Dashboard 與本地推論橋接 | `app/web/`、`scripts/serve_local.py` | [workflows/train-eval-workflow.md](workflows/train-eval-workflow.md)（Sandbox）、[specs/architecture-spec.md](specs/architecture-spec.md)、[design/design-notes.md](design/design-notes.md)；`app/web/LOCAL_MODEL_SCALING.md`。 |
 | 研究洞見與實驗紀錄 | repo root、`miscellaneous/research-notes/` | 根目錄 `INSIGHT.md`、[miscellaneous/research-notes/plan.md](miscellaneous/research-notes/plan.md)、[templates/experiment-log-templates.md](templates/experiment-log-templates.md)。 |
@@ -45,7 +45,7 @@
 放置判斷：
 
 - **流程 vs 知識 vs 條件**：固定的端到端順序 → `workflows/`；判斷原則與影響範圍 → `guide/`；結果必須符合的條件 → `specs/` 或 `rules/`。workflow 與 guide 連到 spec，不抄寫定義。
-- **spec vs rules**：定義只寫在 `specs/`；`rules/` 每條寫「什麼不能退化」，需要細節時連到 spec。`llm/` 套件內部契約留在 `llm/docs/`，因為 `llm/` 要能作為子 repo 整包重用。
+- **spec vs rules**：定義只寫在 `specs/`；`rules/` 每條寫「什麼不能退化」，需要細節時連到 spec。`Generation/` 套件內部契約留在 `Generation/docs/`，因為 `Generation/` 要能作為子 repo 整包重用。
 - **workflow vs skill**：分界看可攜性。可攜、可單獨觸發的任務 → `../skills/`；只在本 repo 有意義的流程 → `workflows/`。同一流程只有一個家。
 - **要求 vs 由來**：要求留在 `rules/`；由來與取捨放 `design/`，以連結互指。
 - **研究紀錄**：結論、假設與失敗分析寫在根目錄 `INSIGHT.md`；支撐它的長篇實證紀錄放 `miscellaneous/research-notes/`。

@@ -22,7 +22,7 @@ export RUN_NAME="${RUN_NAME:-dpo-run-${SLURM_JOB_ID:?}}"
 
 echo "Starting DPO Training for Karen: $RUN_NAME"
 
-python -m llm.train \
+python -m Generation.<家族>.<變體>.train \
   --arch Llama-2-7b \
   --engine trainer \
   --run_name "$RUN_NAME" \

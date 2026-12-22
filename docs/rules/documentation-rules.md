@@ -6,7 +6,7 @@
 
 - 任何「必須永遠成立」的句子 → `AGENTS.md`（全 repo）或 `docs/rules/`（子系統）
 - 任何「第一次使用者要怎麼跑」 → `README.md`；完整步驟 → `docs/workflows/`
-- 系統精確怎麼運作（模組邊界、產物布局、指標語意）→ `docs/specs/`；`llm/` 內部契約 → `llm/docs/`
+- 系統精確怎麼運作（模組邊界、產物布局、指標語意）→ `docs/specs/`；`Generation/` 內部契約 → `Generation/docs/`
 - 任何「為什麼這樣設計」 → `docs/design/design-notes.md`
 - 研究洞見、實驗事實、失敗分析與假設 → `INSIGHT.md`；支撐它的實證紀錄 → `docs/miscellaneous/research-notes/`；新實驗紀錄用 [templates/experiment-log-templates.md](../templates/experiment-log-templates.md)
 - 工作追蹤：停點 → `HANDOFF.md`；未完成 → `TODO.md`；已完成待驗收 → `REVIEW.md`

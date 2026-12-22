@@ -4,17 +4,17 @@ Compare methods on the same cases with the same scoring. Everything is organized
 
 ## How Karen fits this layout
 
-Run every Python command from this folder. In the other docs, paths such as `llm/`, `runs/`, `evaluation/`, `scripts/`, and `checkpoints/` are relative to it.
+Run every Python command from this folder. In the other docs, paths such as `Generation/`, `runs/`, `evaluation/`, `scripts/`, and `checkpoints/` are relative to it.
 
 | Folder | Contents |
 | --- | --- |
-| `llm/` | The shared training and evaluation package. Architectures stay in its registry, behind one entry each: `python -m llm.train` and `python -m llm.eval` |
+| `Generation/` | The module Karen studies: generating an answer. One family per architecture, each with a `pretrained/` and a `scratch/` variant; `core/` holds the training loop, dataset, engines and evaluation that all of them share |
 | `runs/` | One folder per training run, in the layout of the [runs spec](../docs/specs/runs-and-metrics-spec.md) |
 | `evaluation/` | Offline sets and external benchmark results |
 | `scripts/` | Downloads, Slurm templates, benchmark recipes, and the local model server |
 | `Pipeline/` | Whole chains, once an answer takes more than one step |
 
-`Pipeline.run` judges a chain; it does not replace `llm.eval`, which judges one trained model. A method that is not a training run, such as retrieval, becomes a variant as described below.
+`Pipeline.run` judges a chain; it does not replace `Generation.core.eval`, which judges one trained model. A method that is not a training run, such as retrieval, becomes a variant as described below.
 
 Every level has a `README.md` and an `INSIGHT.md`; families and features also have an `Experiment-log.md`.
 
@@ -72,7 +72,7 @@ python3 -m <Module>.<Family>.<variant>.train --run <run>
 python3 -m Pipeline.run <Feature> <candidate> <set>
 python3 -m Pipeline.run <Feature> <candidate> <set> --output <node>    # judge one node
 python3 -m core.compare <set> <baseline run folder> <other run folder>
-python3 -m unittest discover -s core -t .          # discovery from the root would import llm/, which needs PyTorch
+python3 -m unittest discover -s core -t .          # discovery from the root would import Generation/, which needs PyTorch
 python3 -m unittest discover -s Pipeline -t .
 ```
 
