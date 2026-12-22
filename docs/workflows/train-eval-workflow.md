@@ -2,6 +2,8 @@
 
 本文件把日常協作需要「可執行」的流程固定下來，讓不同人/不同時間的變更能一致落地。產物與指標的精確定義見 [specs/runs-and-metrics-spec.md](../specs/runs-and-metrics-spec.md)；快速上手指令見根目錄 `README.md`。
 
+> 以下 `llm/`、`runs/`、`evaluation/`、`scripts/`、`checkpoints/` 都在 `experiments/` 底下，Python 指令也從那裡執行。
+
 ## 訓練（Training）
 
 - 唯一入口：`python -m llm.train`
@@ -69,7 +71,7 @@ loss/ppl 的 masking、聚合方式與跨 engine 對齊規則見 [specs/runs-and
 ### 啟動前端開發伺服器
 
 ```bash
-cd frontend
+cd app/web
 npm install
 npm run dev # 啟動 Express + Vite，服務於 http://localhost:3000
 ```

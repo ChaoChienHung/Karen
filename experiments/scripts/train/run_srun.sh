@@ -8,19 +8,19 @@
 #
 # 常見用法有兩種：
 #   用法【一】：直接呼叫此腳本，Slurm 會自動在背景向排程器申請資源，獲得後直接在計算節點執行。
-#             命令: ./scripts/train/run_srun.sh
+#             命令: ./experiments/scripts/train/run_srun.sh
 #
 #   用法【二】：先透過 `salloc` 申請互動式 Shell，然後在該分配環境中執行 `srun` 或直接執行 python。
 #             1. 申請 1 台節點、1 張 GPU、8 核心 CPU、32G 記憶體，限時 1 小時：
 #                salloc -N1 -n1 --gres=gpu:1 -c 8 --mem=32G -p gpu -t 01:00:00 bash
 #             2. 進入配發的節點 Shell 後，執行此腳本或直接跑 python 命令：
-#                source venv/bin/activate
+#                source venv/bin/activate && cd experiments
 #                python -m llm.train --arch Llama-2-7b --engine trainer
 #             3. 偵錯完畢後輸入 `exit` 釋放資源。
 # ==============================================================================
 
 # 確保腳本在專案根目錄執行
-cd "$(dirname "$0")/../.." || exit 1
+cd "$(dirname "$0")/../../.." || exit 1
 
 # ------------------------------------------------------------------------------
 # 1. 資源申請參數 (僅在直接執行時有效，若已在 salloc 中，以下參數將被忽略)
@@ -43,6 +43,7 @@ if [ -d "venv" ]; then
 else
     echo "[srun] WARNING: venv not found! Using system python."
 fi
+cd experiments || exit 1
 
 # ------------------------------------------------------------------------------
 # 3. 執行命令 (多卡或單卡)

@@ -1,27 +1,45 @@
 /venv
-/checkpoints/**
-!/checkpoints/**/.gitkeep
-/model/**
-!/model/**/.gitkeep
-/wandb
+/experiments/venv
+/experiments/checkpoints/**
+!/experiments/checkpoints/**/.gitkeep
+/experiments/model/**
+!/experiments/model/**/.gitkeep
+/experiments/wandb
 .DS_Store
 Assignment7.md
 __pycache__
-/data/**
-!/data/**/.gitkeep
-/llm/data/**
-!/llm/data/**/.gitkeep
-/llm/train/jobs/**
-!/llm/train/jobs/**/.gitkeep
-/llm/eval/results/**
-!/llm/eval/results/**/.gitkeep
-/runs/**
-/checkpoint-1128
-/lora_out_adapter
+/experiments/data/**
+!/experiments/data/**/.gitkeep
+/experiments/llm/data/**
+!/experiments/llm/data/**/.gitkeep
+/experiments/llm/train/jobs/**
+!/experiments/llm/train/jobs/**/.gitkeep
+/experiments/llm/eval/results/**
+!/experiments/llm/eval/results/**/.gitkeep
+/experiments/runs/**
+/experiments/checkpoint-1128
+/experiments/lora_out_adapter
 
 # Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/.env*
-!frontend/.env.example
+app/web/node_modules/
+app/web/dist/
+app/web/.env*
+!app/web/.env.example
 
+# Experiments and app
+app/**/models/*/*/*/*/*
+!app/**/models/*/*/*/*/release.json
+experiments/Pipeline/**/runs/*/*
+!experiments/Pipeline/**/runs/*/settings.json
+!experiments/Pipeline/**/runs/*/events.log
+!experiments/Pipeline/**/runs/*/validation/
+!experiments/Pipeline/**/runs/*/test/
+experiments/cache/
+
+# Before 2026-12-22 these were at the root; keep them out of git in older checkouts
+/checkpoints/
+/data/
+/llm/
+/runs/
+/wandb/
+/frontend/

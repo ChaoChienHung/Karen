@@ -1,0 +1,25 @@
+# Karen app
+
+The part that can be used directly. The runner needs only Python 3.9+; each node may need its own packages.
+
+```sh
+python3 cli.py <Feature> <request.json>     # use - to read the request from stdin
+```
+
+| Feature | Description |
+| --- | --- |
+| [`Chat`](Chat/README.md) | Answer a prompt with a chosen model |
+
+## Files
+
+- `<Feature>/`: one feature, with its README and its own `pipeline/`.
+  - `pipeline/pipeline.json`: the pipeline in use. There is only one per feature.
+  - `pipeline/nodes/<Stage>/<Family>/<variant>/node.py`: adopted nodes, with `run(request, inputs, params, context)`.
+  - `pipeline/models/`: adopted weights, each with a `release.json` naming its source run. Not in git.
+- `core/`: what features share: the pipeline runner and helpers. When a second feature needs the same node or model, move it to `core/nodes/` or `core/models/`; features look there after their own folder.
+
+Features do not import from each other.
+
+## Web
+
+[`web/`](web/README.md) is the dashboard: model hub, leaderboard, articles, and a sandbox that streams answers side by side. Run it with `cd web && npm install && npm run dev`.

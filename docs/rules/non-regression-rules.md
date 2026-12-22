@@ -32,6 +32,6 @@
 
 ## Web Dashboard & 本地推論服務
 
-- 前端產物治理：`frontend/node_modules/` 與 `frontend/dist/` 不進 Git
+- 前端產物治理：`app/web/node_modules/` 與 `app/web/dist/` 不進 Git
 - 本地模型推論：透過 `scripts/serve_local.py` 解耦，不影響訓練/評估核心管線
-- API 密鑰防護：`frontend/.env.local` 預設被 `.gitignore` 排除，切勿將 `GEMINI_API_KEY` 等雲端金鑰 commit 進版本控制
+- API 密鑰防護：`app/web/.env.local` 預設被 `.gitignore` 排除，切勿將 `GEMINI_API_KEY` 等雲端金鑰 commit 進版本控制

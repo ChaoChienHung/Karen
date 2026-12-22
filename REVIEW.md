@@ -4,6 +4,11 @@
 
 以下項目在 2026-12-02 文件重整前已於 `TODO.md` 標記為完成，移到這裡等待作者驗收；重整時未重新驗證，證據欄只記錄可追溯的來源。
 
+- [ ] 分成 `experiments/` 與 `app/`
+  - **Delivered:** `llm/`、`evaluation/`、`scripts/`、`checkpoints/` 移到 `experiments/`，`frontend/` 移到 `app/web/`；新增鏈路執行器與比較工具；Slurm 範本、`.gitignore` 與型別檢查設定改用新路徑；`serve_local.py` 現在能找到 `llm`。
+  - **Evidence:** `llm.train --help` 與 `llm.eval --help` 輸出不變；前端 lint 與 build 通過；Slurm 範本只做過語法檢查，沒有提交作業。
+  - **Review focus:** 叢集上的舊 checkout 要把 `runs/`、`checkpoints/`、`llm/data/` 移到 `experiments/` 底下。
+
 - [ ] 整合 Karen 互動式 Web Dashboard 與本機模型 SSE 串流推論服務
   - **Delivered:** `frontend/`（ModelHub、Leaderboard、Articles、Sandbox、Express 代理）與 `scripts/serve_local.py`（FastAPI SSE，支援 `--mock`）；支援本地訓練產物即時推論與評測比對
   - **Evidence:** commit `814995e`（feat: integrate interactive web dashboard and local model streaming bridge）；重整時未重跑

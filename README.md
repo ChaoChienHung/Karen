@@ -1,8 +1,10 @@
 # Karen
 
-This repository is a personal LLM lab. It supports both pretrained fine‑tuning (HuggingFace + LoRA) and scratch mini‑models (GPT2/Llama) under a unified training entrypoint, sharing the same dataset pipeline, plus a React dashboard (`frontend/`) for interactive comparison against local checkpoints.
+This repository is a personal LLM lab. It supports both pretrained fine‑tuning (HuggingFace + LoRA) and scratch mini‑models (GPT2/Llama) under a unified training entrypoint, sharing the same dataset pipeline, plus a React dashboard (`app/web/`) for interactive comparison against local checkpoints.
 
 ## Quick start
+
+Python commands in this README run from `experiments/`, and paths such as `llm/`, `runs/`, `evaluation/`, and `scripts/` are relative to it.
 
 1. Install Python 3.8+ and run `pip install -r requirements.txt` (details in [Setup & Usage](#-setup--usage)).
 2. Download data: `python scripts/download/download_dolly.py --dataset_name databricks/databricks-dolly-15k`.
@@ -43,23 +45,20 @@ Shared vocabulary for humans and agents (exact definitions live in [docs/specs/]
 
 ```text
 Karen/
-├── llm/                       # Core Python package (pure code; reusable as a subrepository)
-│   ├── train/                 # Unified training entry (`python -m llm.train`) + Jobs
-│   ├── eval/                  # Unified evaluation entry (`python -m llm.eval`) + Jobs, calibration
-│   ├── engines/               # `trainer` (HF Trainer) and `loop` (custom PyTorch loop)
-│   ├── architectures/         # Model definitions (`llama_2_7b`, `gpt2`, `llama_dev`, `gpt2_dev`) + registry
-│   ├── preprocessing/         # Dataset preprocessing + tokenization (shared by all archs)
-│   ├── rewards/               # Rule-based verifiable rewards for RLVR, DPO, and GRPO
-│   ├── tools/                 # Utilities (merge LoRA, inspect checkpoints)
-│   ├── data/                  # Local datasets & caches (git-ignored except `.gitkeep`)
-│   ├── docs/                  # `llm/`-internal contracts (`jobs.md`, `data.md`, `plan.md`)
-│   └── logging.py             # Run logging utilities + optional wandb
-│
-├── runs/                      # Run outputs and traceability root (git-ignored)
-├── checkpoints/               # Local weights and tokenizer caches (git-ignored except `.gitkeep`)
-├── evaluation/                # Offline eval sets, benchmark answers, judge outputs, logs (tracked)
-├── scripts/                   # download/, bench/ (Tier 3 recipes), train/ (Slurm templates), serve_local.py
-├── frontend/                  # React/Vite/Express dashboard (ModelHub, Leaderboard, Articles, Sandbox)
+├── app/                       # What people use
+│   ├── core/                  # Pipeline runner, shared by features
+│   ├── Chat/                  # Answer a prompt (no pipeline chosen yet)
+│   ├── web/                   # React/Vite/Express dashboard (ModelHub, Leaderboard, Articles, Sandbox)
+│   └── cli.py                 # Run a feature on a JSON request
+├── experiments/               # Train and compare models; run Python commands from here
+│   ├── llm/                   # Core Python package: train/, eval/, engines/, architectures/, preprocessing/,
+│   │                          #   rewards/, tools/, docs/ (contracts), data/ (git-ignored)
+│   ├── runs/                  # Run outputs and traceability root (git-ignored)
+│   ├── checkpoints/           # Local weights and tokenizer caches (git-ignored except `.gitkeep`)
+│   ├── evaluation/            # Offline eval sets, benchmark answers, judge outputs, logs (tracked)
+│   ├── scripts/               # download/, bench/ (Tier 3 recipes), train/ (Slurm templates), serve_local.py
+│   ├── Pipeline/              # Whole chains, once an answer takes more than one step
+│   └── core/                  # Tools for comparing pipelines
 ├── docs/                      # specs/, rules/, workflows/, templates/, design/, miscellaneous/, agents/
 │   ├── agents/                # Portable agent pack: guardrails, failure log, Evals, workflows
 │   └── README.md              # docs/ classification, placement rules, and feature navigation
@@ -89,7 +88,7 @@ python -m llm.train --arch gpt2-dev --engine trainer         # Fast scratch-mode
 python -m llm.eval --run_dir runs/<run_name>                 # Tier 0/1/2 evaluation
 python -m llm.tools.merge_lora --adapter_dir <adapter> --output_dir checkpoints/merged
 python scripts/serve_local.py --mock                         # Local SSE runner for the Sandbox
-cd frontend && npm run dev                                   # Dashboard at http://localhost:3000
+cd ../app/web && npm run dev                                   # Dashboard at http://localhost:3000
 ```
 
 For full procedures (adding an arch/engine/dataset/metric, Sandbox wiring), see [docs/workflows/train-eval-workflow.md](docs/workflows/train-eval-workflow.md).
@@ -125,7 +124,7 @@ For full procedures (adding an arch/engine/dataset/metric, Sandbox wiring), see 
 
 4. *(Optional)* If you plan to fine-tune or evaluate the **LLaMA-2-7B** model (which requires additional PEFT, quantization, and evaluation packages), install the model-specific requirements:
    ```bash
-   pip install -r llm/architectures/llama_2_7b/requirements.txt
+   pip install -r experiments/llm/architectures/llama_2_7b/requirements.txt
    ```
 ### Configuration
 
@@ -241,15 +240,15 @@ Then use the merged model for inference or deployment.
 For larger experiments, you can execute training and evaluations on a GPU cluster (e.g. using Slurm and DDP). We provide templates inside `scripts/train/` based on the [slurm-cluster skill](skills/slurm-cluster/SKILL.md).
 
 #### 1. Interactive Resource Allocation & Debugging (`srun` / `salloc`)
-You can use `salloc` to allocate resources and then run your script, or execute `run_srun.sh` directly for foreground/interactive jobs:
+You can use `salloc` to allocate resources and then run your script, or execute `run_srun.sh` directly for foreground/interactive jobs. Run these from the repository root:
 ```bash
 # Method 1: Foreground execution (requests resources and runs python directly)
-./scripts/train/run_srun.sh
+./experiments/scripts/train/run_srun.sh
 
 # Method 2: Interactive shell allocation
 salloc -N1 -n1 --gres=gpu:1 -c 8 --mem=32G -p gpu -t 01:00:00 bash
 # Inside the allocated shell:
-source venv/bin/activate
+source venv/bin/activate && cd experiments
 python -m llm.train --arch Llama-2-7b --engine trainer --run_name llama_interactive_run
 exit
 ```
@@ -258,7 +257,7 @@ See `scripts/train/run_srun.sh` for details on modifying GPU counts or changing 
 #### 2. Submitting Batch Jobs (`sbatch`)
 To submit a non-interactive background training job to the queue, use:
 ```bash
-sbatch scripts/train/submit_sbatch.sh
+sbatch experiments/scripts/train/submit_sbatch.sh
 ```
 See `scripts/train/submit_sbatch.sh` for inline guidelines on:
 - How to request multi-GPU DDP training (switching to `torchrun`).
@@ -286,7 +285,7 @@ External benchmarks (Tier 3) are run via external tools and saved under `evaluat
 - Judge outputs: `evaluation/results/judge/<judge_name>/`
 - Logs: `evaluation/logs/`
 
-## 🖥️ Web Dashboard & Interactive Sandbox (`frontend/`)
+## 🖥️ Web Dashboard & Interactive Sandbox (`app/web/`)
 
 Karen includes a modern React + Vite + Tailwind dashboard with:
 - **ModelHub**: Explore models, architecture specs, and strengths/weaknesses.
@@ -297,7 +296,7 @@ Karen includes a modern React + Vite + Tailwind dashboard with:
 ### Quick Start (Web Dashboard)
 
 ```bash
-cd frontend
+cd app/web                    # from the repository root
 npm install
 
 # (Optional) If you want to use Gemini API comparisons in Sandbox:
@@ -331,7 +330,7 @@ This is the only full map of which file owns what; other files link here in one 
   - `README.md`: Shared entry point (quick start, terminology, repository map, everyday workflow, usage, this map).
   - [docs/README.md](docs/README.md): `docs/` classification, placement rules, and feature-to-doc navigation.
   - [skills/README.md](skills/README.md): Portable skills index; each `SKILL.md` holds its own procedure.
-  - Subsystem READMEs: [scripts/bench/README.md](scripts/bench/README.md) (Tier 3 recipes), [frontend/README.md](frontend/README.md) and [frontend/LOCAL_MODEL_SCALING.md](frontend/LOCAL_MODEL_SCALING.md) (dashboard and local-model integration).
+  - Subsystem READMEs: [experiments/README.md](experiments/README.md), [app/README.md](app/README.md), [scripts/bench/README.md](experiments/scripts/bench/README.md) (Tier 3 recipes), [app/web/README.md](app/web/README.md) and [app/web/LOCAL_MODEL_SCALING.md](app/web/LOCAL_MODEL_SCALING.md) (dashboard and local-model integration).
 
 - **Agent guidance and detailed docs**
   - `AGENTS.md`: Agent essentials, repo-wide invariants, and entry points.

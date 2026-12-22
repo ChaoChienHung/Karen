@@ -3,4 +3,4 @@ python-interpreter-path = "/Users/ludwigchao/miniconda3/envs/assignment/bin/pyth
 site-packages-path = [
     "/Users/ludwigchao/miniconda3/envs/assignment/lib/python3.13/site-packages"
 ]
-search-path = ["."]
+search-path = ["experiments", "."]

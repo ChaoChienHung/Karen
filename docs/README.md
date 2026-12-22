@@ -2,6 +2,8 @@
 
 這裡按功能指出「先讀什麼」與「實作大致在哪裡」。術語、資料夾責任與各份根文件（`AGENTS.md`、`HANDOFF.md`、`TODO.md`、`REVIEW.md`、`INSIGHT.md`）負責什麼，見根目錄 [README.md](../README.md) 的 Terminology、Repository Map 與 Documentation ownership。本頁只管 `docs/` 內部的分類與功能導覽，不是逐檔清單。不可退化約束以根目錄 `AGENTS.md` 為準。
 
+> 以下 `llm/`、`runs/`、`evaluation/`、`scripts/`、`checkpoints/` 都在 `experiments/` 底下，Python 指令也從那裡執行。
+
 ## 依任務查找（Find by task）
 
 - 修改專案文件前：讀 [rules/documentation-rules.md](rules/documentation-rules.md)，並閱讀受影響文件的上下文。
@@ -20,7 +22,7 @@
 | 資料管線與快取 | `llm/preprocessing/`、`llm/data/`、`scripts/download/` | `llm/docs/data.md`、[rules/non-regression-rules.md](rules/non-regression-rules.md)（快取治理）。 |
 | 可驗證獎勵（RLVR / DPO / GRPO） | `llm/rewards/`、`scripts/train/` | [specs/architecture-spec.md](specs/architecture-spec.md)、根目錄 `INSIGHT.md`。 |
 | 叢集執行（Slurm / DDP） | `scripts/train/` | 根目錄 `README.md` 的 GPU Cluster 段落、[skills/slurm-cluster/SKILL.md](../skills/slurm-cluster/SKILL.md)。 |
-| Web Dashboard 與本地推論橋接 | `frontend/`、`scripts/serve_local.py` | [workflows/train-eval-workflow.md](workflows/train-eval-workflow.md)（Sandbox）、[specs/architecture-spec.md](specs/architecture-spec.md)、[design/design-notes.md](design/design-notes.md)；`frontend/LOCAL_MODEL_SCALING.md`。 |
+| Web Dashboard 與本地推論橋接 | `app/web/`、`scripts/serve_local.py` | [workflows/train-eval-workflow.md](workflows/train-eval-workflow.md)（Sandbox）、[specs/architecture-spec.md](specs/architecture-spec.md)、[design/design-notes.md](design/design-notes.md)；`app/web/LOCAL_MODEL_SCALING.md`。 |
 | 研究洞見與實驗紀錄 | repo root、`miscellaneous/research-notes/` | 根目錄 `INSIGHT.md`、[miscellaneous/research-notes/plan.md](miscellaneous/research-notes/plan.md)、[templates/experiment-log-templates.md](templates/experiment-log-templates.md)。 |
 | 協作、角色與 Agent 規範 | repo root、`docs/agents/` | [rules/collaboration-rules.md](rules/collaboration-rules.md)；`docs/agents/`（[guardrails.md](agents/guardrails.md)、[provenance.md](agents/provenance.md)、[evals.md](agents/evals.md)、[workflows.md](agents/workflows.md)）。 |
 

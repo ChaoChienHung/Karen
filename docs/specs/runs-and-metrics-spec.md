@@ -2,6 +2,8 @@
 
 本文件定義 `runs/<run_name>/` 的觀測檔、評估 tiers 與產物布局，以及指標語意。模組邊界見 [architecture-spec.md](architecture-spec.md)；Jobs 鏡像布局見 `llm/docs/jobs.md`；操作步驟見 [workflows/train-eval-workflow.md](../workflows/train-eval-workflow.md)。
 
+> 以下 `llm/`、`runs/`、`evaluation/`、`scripts/`、`checkpoints/` 都在 `experiments/` 底下，Python 指令也從那裡執行。
+
 ## Training Observability（Logging / Metrics）
 
 每次訓練會在 `runs/<run_name>/` 產出可追溯的觀測檔，方便長跑與事後比較（兩個 engine 行為一致；同時鏡像於 `llm/train/jobs/<job_name>/`）：

@@ -2,11 +2,11 @@
 
 ## 快照（Snapshot）
 
-- Updated: 2026-12-02. Branch: `main`.
-- Stopping point: 文件體系已改採可攜文件範式（commit `docs: adopt portable documentation paradigm`），並推送至 `origin/main`。沒有未完成的程式工作。
+- Updated: 2026-12-22. Branch: `main`.
+- Stopping point: repo 已分成 `experiments/`（訓練與比較）與 `app/`（使用）。叢集上的舊 checkout 更新後，要先把 `runs/`、`checkpoints/`、`llm/data/` 移到 `experiments/` 底下。Slurm 範本尚未實際提交過。
 - Working tree: 無需保留的本地變更。以 `git status --short` 確認；本 handoff 可能已過期。
 
-文件移動對照（供尋找舊路徑）：
+文件移動對照（2026-12-02，供尋找舊路徑）：
 
 - `docs/doc-map.md`、`docs/readme.md` → `docs/README.md`（功能導覽）；文件分工表 → `README.md` 的 Documentation ownership
 - `docs/architecture.md` → `docs/specs/architecture-spec.md`

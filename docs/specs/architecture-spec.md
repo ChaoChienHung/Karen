@@ -2,6 +2,8 @@
 
 本文件描述本專案的核心模組邊界、資料流與產物治理，目標是讓新增功能/重構時有一致的對齊語言。觀測檔、評估 tiers 與指標語意見 [runs-and-metrics-spec.md](runs-and-metrics-spec.md)。
 
+> 以下 `llm/`、`runs/`、`evaluation/`、`scripts/`、`checkpoints/` 都在 `experiments/` 底下，Python 指令也從那裡執行。
+
 ## Core Package：`llm/`
 
 - `llm/train/`：單一訓練入口套件（`python -m llm.train`）
@@ -52,9 +54,9 @@
 - `checkpoints/`：本地模型權重快取與輸出（`checkpoints/hf_models/`、`checkpoints/hf_tokenizers/`，預設不進 Git）
 - `scripts/`：下載、叢集、benchmark recipes 與輔助腳本
 
-## Web Dashboard & Local Bridge：`frontend/` & `scripts/`
+## Web Dashboard & Local Bridge：`app/web/` & `scripts/`
 
-- `frontend/`：React 19 + Vite + Express + Tailwind Web 儀表板
+- `app/web/`：React 19 + Vite + Express + Tailwind Web 儀表板
   - `src/components/ModelHub.tsx`：模型庫與架構規格檢視
   - `src/components/Leaderboard.tsx`：基準測試跑分排行榜
   - `src/components/Articles.tsx`：技術手冊與 Scaling 教學
@@ -69,4 +71,4 @@
 - `llm/` 保持「純程式」：不得混入大型靜態資料資產（離線測資/bench 產物 → `evaluation/`）
 - train/eval 的所有落地產物必須以 `runs/<run_name>/` 為中心，避免散落根目錄
 - 任何新增 arch/engine/dataset/metric 都必須能被 `python -m llm.train` / `python -m llm.eval` 覆蓋（不要新增第二套入口）
-- `frontend/` 為觀測與互動層，不干涉訓練/評估核心管線；本地模型推論透過 `scripts/serve_local.py` 進行解耦橋接
+- `app/web/` 為觀測與互動層，不干涉訓練/評估核心管線；本地模型推論透過 `scripts/serve_local.py` 進行解耦橋接

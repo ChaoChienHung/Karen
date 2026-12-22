@@ -1,6 +1,6 @@
 # AGENTS
 
-本文件是 Karen（Python 3.8+ / PyTorch + HuggingFace Transformers + PEFT；`frontend/` 為 React 19 + Vite + Express）的 Agent 根指引與**全 repo 不可退化約束（non-regression invariants）**。術語、Repository Map、日常工作流與唯一完整的文件分工表在 `README.md`；`docs/` 的分類與功能導覽在 `docs/README.md`。
+本文件是 Karen（Python 3.8+ / PyTorch + HuggingFace Transformers + PEFT；`app/web/` 為 React 19 + Vite + Express）的 Agent 根指引與**全 repo 不可退化約束（non-regression invariants）**。術語、Repository Map、日常工作流與唯一完整的文件分工表在 `README.md`；`docs/` 的分類與功能導覽在 `docs/README.md`。
 
 ## Related
 
@@ -13,13 +13,16 @@
 先跑最小相關檢查；交付前或跨模組變更時跑完整檢查：
 
 ```bash
+cd experiments                                      # 以下 Python 指令都在這裡執行
 python -m llm.train --help                          # 訓練入口與 CLI flags 仍可載入
 python -m llm.eval --help                           # 評估入口與 CLI flags 仍可載入
 python -m llm.eval --run_dir runs/<run_name>        # 對既有 run 做 Tier 0/1/2 評估（端到端驗證）
-cd frontend && npm run lint && npm run build        # 前端 type-check 與建置
+python3 -m unittest discover -s core -t . && python3 -m unittest discover -s Pipeline -t .   # 鏈路工具
+python3 -m unittest discover -s ../app/tests        # 鏈路執行器
+cd ../app/web && npm run lint && npm run build        # 前端 type-check 與建置
 ```
 
-目前沒有自動化單元測試或 CI（見 `TODO.md`）；請在回報中寫清楚實際跑過與沒跑過的檢查。
+訓練與評估目前沒有自動化單元測試或 CI（見 `TODO.md`）；請在回報中寫清楚實際跑過與沒跑過的檢查。
 
 ## 邊界（Boundaries）
 
@@ -40,10 +43,10 @@ cd frontend && npm run lint && npm run build        # 前端 type-check 與建�
 
 ### 絕不（Never）
 
-- 提交任何 token、API key（含 `WANDB_API_KEY`、`GEMINI_API_KEY`）、權重下載連結中的敏感參數；`frontend/.env.local` 永不進 Git。
+- 提交任何 token、API key（含 `WANDB_API_KEY`、`GEMINI_API_KEY`）、權重下載連結中的敏感參數；`app/web/.env.local` 永不進 Git。
 - 新增第二套訓練或評估入口，或讓 train/eval 產物散落在 `runs/<run_name>/` 與 `evaluation/` 以外的根目錄。
 - 把 `TODO.md` 或 `REVIEW.md` 中未指派的項目當成要接續的進行中工作。
-- 把大型資料、權重或離線測資提交進 `llm/`、`llm/data/`、`checkpoints/`（只保留 `.gitkeep`），或把 `frontend/node_modules/`、`frontend/dist/` 提交進 Git。
+- 把大型資料、權重或離線測資提交進 `llm/`、`llm/data/`、`checkpoints/`（只保留 `.gitkeep`），或把 `app/web/node_modules/`、`app/web/dist/` 提交進 Git。
 
 ## 文件與 Skills（Documentation & Skills）
 
@@ -54,6 +57,18 @@ cd frontend && npm run lint && npm run build        # 前端 type-check 與建�
 
 本 repo 專屬流程放 `docs/workflows/`；可攜、自足的流程放 `skills/`（放置規則見 `docs/README.md`）。研究洞見與假設的真相來源是根目錄 `INSIGHT.md`。
 
+## 實驗與應用（Experiments and app）
+
+結構與指令見 [experiments/README.md](experiments/README.md) 與 [app/README.md](app/README.md)。本 repo 文件中的 `llm/`、`runs/`、`evaluation/`、`scripts/`、`checkpoints/` 都是相對於 `experiments/` 的路徑。
+
+- `app/` never imports from `experiments/`. Experiments use `app/core/`, and the `app` baseline uses only the app's own nodes, so what is measured is what ships.
+- `app/<Feature>/pipeline/` holds exactly one pipeline. Candidates stay in `experiments/Pipeline/<Feature>/<candidate>/`.
+- Everything about a variant stays in its folder. Variants never import from each other, and a variant with a logged result is frozen: copy it to change it.
+- Change one node per comparison, and record the expectation before running.
+- A method enters `app/` only with a clear gain on a test set that was not used for tuning. The owner decides; copy it, and leave the variant in place.
+- Weights, private data, and caches never go into git. Ask before downloading models or datasets; state the source and size.
+- `Pipeline.run` 評估多個步驟組成的完整流程，不取代 `llm.eval`；單一模型仍只由 `llm.eval` 評估。
+
 ## 全 repo 不可退化約束（Repo-wide non-regression invariants）
 
 - **單一訓練入口**：`python -m llm.train`（以 `--arch/--engine` 切換）；新 arch/engine/dataset/metric 都必須由此入口覆蓋。
@@ -62,7 +77,7 @@ cd frontend && npm run lint && npm run build        # 前端 type-check 與建�
 - **單一真相來源（SSOT）**：`runs/<run_name>/` 是訓練與評估的統一輸出與追溯根目錄；`metrics.jsonl` 是本地 metrics 真實來源；`evaluation/` 是離線評估集與 benchmark 產物（model answers / judge annotations / logs）的真實來源。
 - **可追溯性**：每次訓練必須在 `runs/<run_name>/` 落地 `args.json`、`env.json`、`train.rank<RANK>.log`、`metrics.jsonl`；新增 metrics 欄位時必須在 [docs/specs/runs-and-metrics-spec.md](docs/specs/runs-and-metrics-spec.md) 定義語意與聚合方式。
 - **wandb 可選**：預設關閉，只能以 `--wandb` 或 `WANDB_ENABLED=1` opt-in。
-- **`llm/` 保持純程式**：核心 package 不混入大型靜態資料資產；`frontend/` 是觀測與互動層，不干涉訓練/評估核心管線，本地推論經 `scripts/serve_local.py` 解耦橋接。
+- **`llm/` 保持純程式**：核心 package 不混入大型靜態資料資產；`app/web/` 是觀測與互動層，不干涉訓練/評估核心管線，本地推論經 `scripts/serve_local.py` 解耦橋接。
 - **介面穩定性**：優先向後相容；可新增 CLI 參數，避免移除既有 flags 或改變其語意。必須破壞相容時，先提供替代路徑或轉換方式（例如 checkpoint 轉換腳本），並在 `README.md` 與 `docs/design/design-notes.md` 說明。
 - **外部 judge / 線上 API recipe**：必須可重跑，產物可審查且不含敏感資訊；logs 含敏感資訊時先清理再納入版本控制。
 

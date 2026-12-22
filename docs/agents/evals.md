@@ -8,7 +8,7 @@ Per-check commands live in [AGENTS.md](../../AGENTS.md) (Commands); the change c
 
 - `python -m llm.train --help` and `python -m llm.eval --help` — both entrypoints still import and parse flags.
 - `python -m llm.eval --run_dir runs/<run_name>` on a smoke run — writes `runs/<run_name>/eval/metrics.json` and the per-example JSONL files.
-- `cd frontend && npm run lint && npm run build` — zero type errors; the dashboard builds (only when `frontend/` changed).
+- `cd app/web && npm run lint && npm run build` — zero type errors; the dashboard builds (only when `app/web/` changed).
 
 ## Workflow Eval Criteria
 

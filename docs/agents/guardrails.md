@@ -9,7 +9,7 @@ Keep judgment-based preferences in Markdown prose; enforce non-negotiable invari
 | Layer | Purpose | Where it lives in Karen |
 | --- | --- | --- |
 | **Soft Rules (Prose)** | Collaboration roles, design trade-offs, review habits | `AGENTS.md`, [rules/collaboration-rules.md](../rules/collaboration-rules.md), [design/design-notes.md](../design/design-notes.md) |
-| **Hard Guardrails (Deterministic)** | Catch entrypoint regressions, run-artifact drift, type errors, committed secrets or caches | `python -m llm.train --help`, `python -m llm.eval --run_dir runs/<run_name>`, `cd frontend && npm run lint && npm run build`, `.gitignore` (`/runs/**`, caches, `frontend/.env.local`) |
+| **Hard Guardrails (Deterministic)** | Catch entrypoint regressions, run-artifact drift, type errors, committed secrets or caches | `python -m llm.train --help`, `python -m llm.eval --run_dir runs/<run_name>`, `cd app/web && npm run lint && npm run build`, `.gitignore` (`/runs/**`, caches, `app/web/.env.local`) |
 
 There is no unit-test suite or CI yet; adding them is tracked in `TODO.md`. Until then, the observability files in `runs/<run_name>/` are the main artifact check.
 

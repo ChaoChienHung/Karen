@@ -3,7 +3,7 @@
 # Slurm sbatch 訓練作業提交範本 (submit_sbatch.sh)
 # ==============================================================================
 # 使用方式:
-#   sbatch scripts/train/submit_sbatch.sh
+#   sbatch experiments/scripts/train/submit_sbatch.sh
 #
 # 查詢狀態:
 #   squeue -u $USER
@@ -23,8 +23,8 @@
 #SBATCH --gres=gpu:1                 # 請求通用資源 (GRES)。格式為 gpu:<數量> 或 gpu:<型號>:<數量>
 #SBATCH --mem=32G                    # 請求該節點的記憶體限制，例如 32G、64G (設為 0 表示使用該節點的所有記憶體)
 #SBATCH --time=12:00:00              # 設定最長執行時間限值 (格式: 天-時:分:秒 或 時:分:秒)
-#SBATCH --output=runs/train-%j.out   # 標準輸出重新導向路徑，%j 會自動替換為 Slurm Job ID
-#SBATCH --error=runs/train-%j.err    # 標準錯誤輸出重新導向路徑，%j 會自動替換為 Job ID
+#SBATCH --output=experiments/runs/train-%j.out   # 標準輸出重新導向路徑，%j 會自動替換為 Slurm Job ID
+#SBATCH --error=experiments/runs/train-%j.err    # 標準錯誤輸出重新導向路徑，%j 會自動替換為 Job ID
 
 # ------------------------------------------------------------------------------
 # 2. 說明：如何調整硬體超參數與資源分配
@@ -52,7 +52,7 @@
 cd "${SLURM_SUBMIT_DIR:-.}"
 
 # 確保輸出目錄存在，以防 %j 的 log 無法寫入
-mkdir -p runs
+mkdir -p experiments/runs
 
 # ------------------------------------------------------------------------------
 # 3. 載入虛擬環境 (Python venv)
@@ -64,6 +64,7 @@ if [ -d "venv" ]; then
 else
     echo "WARNING: venv directory not found! Running with system python."
 fi
+cd experiments
 
 # ------------------------------------------------------------------------------
 # 4. 執行訓練命令

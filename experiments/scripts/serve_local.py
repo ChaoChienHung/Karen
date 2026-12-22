@@ -26,6 +26,8 @@ import sys
 import threading
 from typing import AsyncGenerator
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # so `llm` can be imported
+
 import uvicorn
 from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware

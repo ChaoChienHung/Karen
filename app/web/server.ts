@@ -52,7 +52,7 @@ app.get("/api/models", (req, res) => {
     const candidatePaths = [
       path.join(appDir, "src", "data", "models.json"),
       path.join(process.cwd(), "src", "data", "models.json"),
-      path.join(process.cwd(), "frontend", "src", "data", "models.json"),
+      path.join(process.cwd(), "app", "web", "src", "data", "models.json"),
     ];
     const modelsPath = candidatePaths.find((p) => fs.existsSync(p));
     if (modelsPath) {
@@ -110,7 +110,7 @@ app.get("/api/compare/stream", async (req, res) => {
       return;
     } catch (err: any) {
       console.error("Local runner stream error:", err);
-      const errMsg = `Local runner offline at http://127.0.0.1:8000 (${err.message}). Start the local runner using: python scripts/serve_local.py`;
+      const errMsg = `Local runner offline at http://127.0.0.1:8000 (${err.message}). Start the local runner using: python experiments/scripts/serve_local.py`;
       res.write(`data: ${JSON.stringify({ error: errMsg })}\n\n`);
       res.end();
       return;
@@ -187,7 +187,7 @@ async function startServer() {
     const candidateDistPaths = [
       path.join(appDir, "dist"),
       path.join(process.cwd(), "dist"),
-      path.join(process.cwd(), "frontend", "dist"),
+      path.join(process.cwd(), "app", "web", "dist"),
     ];
     const distPath = candidateDistPaths.find((p) => fs.existsSync(p)) || path.join(appDir, "dist");
     app.use(express.static(distPath));
