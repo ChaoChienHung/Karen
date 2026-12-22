@@ -62,7 +62,7 @@ cd ../app/web && npm run lint && npm run build        # 前端 type-check 與建
 結構與指令見 [experiments/README.md](experiments/README.md) 與 [app/README.md](app/README.md)。本 repo 文件中的 `llm/`、`runs/`、`evaluation/`、`scripts/`、`checkpoints/` 都是相對於 `experiments/` 的路徑。
 
 - `app/` never imports from `experiments/`. Experiments use `app/core/`, and the `app` baseline uses only the app's own nodes, so what is measured is what ships.
-- `app/<Feature>/pipeline/` holds exactly one pipeline. Candidates stay in `experiments/Pipeline/<Feature>/<candidate>/`.
+- `app/<Feature>/` holds exactly one `pipeline.json`. Candidates stay in `experiments/Pipeline/<Feature>/<candidate>/`.
 - Everything about a variant stays in its folder. Variants never import from each other, and a variant with a logged result is frozen: copy it to change it.
 - Change one node per comparison, and record the expectation before running.
 - A method enters `app/` only with a clear gain on a test set that was not used for tuning. The owner decides; copy it, and leave the variant in place.
