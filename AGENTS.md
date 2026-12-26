@@ -33,6 +33,7 @@ cd ../app/web && npm run lint && npm run build        # 前端 type-check 與建
 - 修改某區域前，先讀 `docs/README.md` 導向的子系統契約；`Generation/` 內部契約另見 `Generation/docs/`（`jobs.md`、`data.md`）。
 - 文件要整體一致：編輯任何文件時讀周邊段落，避免矛盾、重複或局部補丁。
 - 完成前檢查 diff、相關指令輸出、`runs/<run_name>/` 產物與（UI 變更時）桌機與手機畫面；回報已驗證與未驗證的部分。
+- **合作方式**：把自己當成平等的合作者；不同意或看到風險就直說，並講出理由。不確定的事要標明是推測，看不出目的時先問。解釋原因時從事實一步步講到結論，不跳步。
 - 進行中狀態改變或已無進行中工作時更新 `HANDOFF.md`（目標 <= 2,000 tokens，上限 6 KiB UTF-8）；不要把 `TODO.md` 的 backlog 抄進去。
 - 完成 repo 變更後，依 [docs/workflows/documentation-sync-workflow.md](docs/workflows/documentation-sync-workflow.md) 同步受影響文件。
 
