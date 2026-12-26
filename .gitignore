@@ -46,3 +46,6 @@ experiments/cache/
 /runs/
 /wandb/
 /frontend/
+
+# Private or machine-only notes
+/docs/local/
