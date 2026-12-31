@@ -60,6 +60,7 @@ Karen/
 │   ├── scripts/               # download/, bench/ (Tier 3 recipes), train/ (Slurm templates), serve_local.py
 │   ├── Pipeline/              # Whole chains, once an answer takes more than one step
 │   └── core/                  # Tools for comparing pipelines
+├── artifacts/                 # Small result tables and their descriptions; no weights, data or caches
 ├── docs/                      # specs/, rules/, workflows/, templates/, design/, miscellaneous/, agents/
 │   ├── agents/                # Portable agent pack: guardrails, failure log, Evals, workflows
 │   └── README.md              # docs/ classification, placement rules, and feature navigation

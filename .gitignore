@@ -49,3 +49,11 @@ experiments/cache/
 
 # Private or machine-only notes
 /docs/local/
+
+# Only small result tables and their descriptions; never weights, data or caches
+/artifacts/**
+!/artifacts/**/
+!/artifacts/**/*.md
+!/artifacts/**/*.csv
+!/artifacts/**/*.json
+/artifacts/**/cache/
