@@ -2,10 +2,11 @@
 
 import importlib
 import unittest
+from unittest.mock import patch
 
 import torch
 
-from Generation.core import registry
+from Generation.core import pretrained, registry
 from Generation.core.train import _build_arg_parser
 from Generation.core.variant import Variant
 
@@ -20,6 +21,33 @@ class Tokenizer:
 
 
 class RegistryTest(unittest.TestCase):
+    def test_pretrained_loading_keeps_family_defaults(self):
+        from Generation.GPT2 import pretrained as gpt
+        from Generation.Llama import pretrained as llama
+
+        for family, config, lora in [(gpt, gpt.GPT2PretrainedConfig(), False),
+                                     (llama, llama.Llama2_7bConfig(), True)]:
+            with self.subTest(model=config.model_name_or_path), \
+                    patch("transformers.AutoModelForCausalLM.from_pretrained") as load, \
+                    patch.object(pretrained, "BitsAndBytesConfig") as quantize, \
+                    patch.object(pretrained, "prepare_model_for_kbit_training") as prepare, \
+                    patch.object(pretrained, "get_peft_model") as wrap:
+                result = family.load_model(config=config, tokenizer=Tokenizer(),
+                                           cache_dir="cache", device_map="auto")
+                load.assert_called_once_with(config.model_name_or_path, cache_dir="cache",
+                                             device_map="auto", quantization_config=quantize.return_value if lora else None)
+                load.return_value.resize_token_embeddings.assert_called_once_with(64)
+                if lora:
+                    quantize.assert_called_once_with(load_in_8bit=True)
+                    prepare.assert_called_once_with(load.return_value)
+                    self.assertEqual(set(wrap.call_args.args[1].target_modules), set(config.lora_target_modules))
+                    self.assertIs(result, wrap.return_value)
+                else:
+                    prepare.assert_not_called()
+                    wrap.assert_not_called()
+                    self.assertIs(result, load.return_value)
+
+
     def test_every_arch_resolves_to_the_variant_it_names(self):
         self.assertTrue(registry.arches())
         for arch, module in registry.VARIANTS.items():

@@ -22,6 +22,26 @@ class RunnerTest(unittest.TestCase):
         self.dag = {'nodes': {'a': {'use': 'Math/Add/basic', 'n': 1}, 'b': {'use': 'Math/Add/basic', 'n': 2},
                               'c': {'use': 'Math/Add/basic', 'n': 3, 'inputs': ['a', 'b']}}, 'output': 'c'}
 
+    def test_cached_null_skips_weights_and_module_on_restart(self):
+        node = self.root / 'nodes/Math/Add/basic/node.py'
+        node.write_text('def run(request, inputs, params, context): return None')
+        dag = {'nodes': {'a': {'use': 'Math/Add/basic', 'run': 'v1'}}, 'output': 'a'}
+        cache = self.root / 'cache'
+        runner = Runner([self.root / 'nodes'], [str(self.root / '{run}')], cache)
+        (self.root / 'v1').mkdir()
+        self.assertIsNone(runner.run(dag, {}, {}))
+        (self.root / 'v1').rmdir()
+        fresh = Runner([self.root / 'nodes'], cache=cache)
+        self.assertIsNone(fresh.run(dag, {}, {}))
+        self.assertEqual(fresh.modules, {})
+
+    def test_failed_node_can_retry_with_same_key(self):
+        runner = Runner([self.root / 'nodes'], cache=self.root / 'cache')
+        with self.assertRaises(KeyError):
+            runner.run(self.dag, {'x': 0}, {})
+        self.assertFalse(list((self.root / 'cache').rglob('*.json')))
+        self.assertEqual(self.run_dag(fingerprint=''), (6, [1, 2, 3]))
+
     def run_dag(self, dag=None, output=None, cache=True, fingerprint='v1', x=0):
         context = {'calls': []}
         runner = Runner([self.root / 'nodes'], cache=self.root / 'cache' if cache else None)

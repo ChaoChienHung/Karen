@@ -13,6 +13,7 @@ import importlib.util
 import json
 import re
 import sys
+from functools import partial
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -64,6 +65,20 @@ def feature(name, path=None):
     return load(path or folder / 'pipeline.json'), [folder / 'nodes', HERE / 'nodes'], [str(APP / 'models/{run}')]
 
 
+def _cached_call(cache, key, compute):
+    if not cache:
+        return compute()
+    saved = cache / key[:2] / f'{key}.json'
+    if saved.exists():
+        return json.loads(saved.read_text(encoding='utf-8'))
+    result = compute()
+    saved.parent.mkdir(parents=True, exist_ok=True)
+    temp = saved.with_suffix('.tmp')
+    temp.write_text(json.dumps(result, ensure_ascii=False), encoding='utf-8')
+    temp.replace(saved)
+    return result
+
+
 class Runner:
     """Look for nodes and weights in the given places, in order. The app passes only its own."""
 
@@ -104,6 +119,11 @@ class Runner:
             self.modules[use] = module
         return self.modules[use]
 
+    def _run_node(self, use, request, inputs, params, context):
+        if 'run' in params:
+            params['weights'] = self.find_weights(use, params['run'])
+        return self.module(use).run(request, inputs, params, context)
+
     def run(self, dag, request, context, output=None, fingerprint=''):
         """`fingerprint` identifies the data in `context`; change it whenever that data changes."""
         results, keys = {}, {}
@@ -115,16 +135,7 @@ class Runner:
             keys[name] = hashlib.sha256(json.dumps(
                 [self.shared, source, params, [keys[u] for u in upstream], request, fingerprint],
                 sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-            saved = self.cache and self.cache / keys[name][:2] / f'{keys[name]}.json'
-            if saved and saved.exists():
-                results[name] = json.loads(saved.read_text(encoding='utf-8'))
-                continue
-            if 'run' in config:
-                params['weights'] = self.find_weights(config['use'], config['run'])
-            results[name] = self.module(config['use']).run(request, [results[u] for u in upstream], params, context)
-            if saved:
-                saved.parent.mkdir(parents=True, exist_ok=True)
-                temp = saved.with_suffix('.tmp')
-                temp.write_text(json.dumps(results[name], ensure_ascii=False), encoding='utf-8')
-                temp.replace(saved)
+            compute = partial(self._run_node, config['use'], request,
+                              [results[u] for u in upstream], params, context)
+            results[name] = _cached_call(self.cache, keys[name], compute)
         return results[name]

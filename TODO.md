@@ -65,6 +65,9 @@
 
 ### P2（工程化與可維護）
 
+- [ ] 用舊版 run 的副本驗證 Generation 遷移相容性。
+  - **驗收：** 記錄舊叢集目錄與新路徑的對應，載入既有 checkpoint，核對 Jobs 鏡像與 run 產物。確認 GPT2 的 LoRA 設定與原 run 一致，保留原始資料。
+
 - [ ] 自製 tokenizer（BPE / SentencePiece）並提供與現有資料管線可切換介面
 - [ ] 新增 HuggingFace GPT2 pretrained 路徑（與 scratch GPT2 並行）
 - [ ] 新增自寫 training loop 的更多功能（lr scheduler、gradient clipping、ckpt resume、early stopping）
